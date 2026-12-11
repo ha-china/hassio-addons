@@ -1,0 +1,18 @@
+# Home Assistant App: Silicon Labs Flasher App
+
+Silicon Labs Flasher app (formerly known as add-on) to flash Silicon Labs based radios.
+
+**NOTE:** Make sure no other app or integration is using the radio. In
+particular disable the Zigbee Home Automation integration and the Silicon Labs
+Multiprotocol app.
+
+![Supports aarch64 Architecture][aarch64-shield]
+![Supports amd64 Architecture][amd64-shield]
+
+## About
+
+This app allows you to flash firmwares using the Gecko Bootloader file format
+(gbl) from a URL. It does not ship any firmware itself.
+
+[aarch64-shield]: https://img.shields.io/badge/aarch64-yes-green.svg
+[amd64-shield]: https://img.shields.io/badge/amd64-yes-green.svg

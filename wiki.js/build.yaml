@@ -1,0 +1,3 @@
+---
+build_from:
+  amd64: "ghcr.sparkcr.cn/hassio-addons/base:21.1.1"

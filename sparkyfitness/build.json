@@ -1,0 +1,6 @@
+{
+  "build_from": {
+    "aarch64": "docker.1panel.live/codewithcj/sparkyfitness_server:latest",
+    "amd64": "docker.1panel.live/codewithcj/sparkyfitness_server:latest"
+  }
+}

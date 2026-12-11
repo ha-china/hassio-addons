@@ -1,0 +1,46 @@
+---
+version: 0.3.1
+slug: voice_support
+name: Voice Support
+description: >-
+  [老王杂谈说]：为下一代语音堆栈在 Home Assistant 中提供额外的语音支持
+url: https://gh-proxy.org/github.com/OHF-Voice/app-voice-support
+# Where the shared app workflow publishes the built image. The
+# standalone image is published beside it as app-voice-support-standalone,
+# so the two never share a tag.
+image: ccr.ccs.tencentyun.com/ha-apps/app-voice-support
+arch:
+  - amd64
+  - aarch64
+init: false
+# Announced to Home Assistant over the Supervisor's discovery API, which
+# starts a config flow in the integration of the same name. There is nothing
+# for anyone to fill in: installing the app is the whole setup.
+discovery:
+  - voice_support
+# Home Assistant reaches the app by its container hostname on the Supervisor
+# network, so the port is here only to be reachable for debugging, and is not
+# published on the host.
+ports:
+  "10900/tcp": null
+ports_description:
+  "10900/tcp": Wake word verification (HTTP and websocket)
+# The app's page, opened from the sidebar: Home Assistant logs the person in
+# and the app lets in nothing but its ingress proxy. It serves the page on
+# 8099, the port ingress uses unless told otherwise.
+ingress: true
+panel_icon: mdi:account-voice
+panel_title: Voice Support
+# Wake words kept for debugging are audio of the household, up to 500 of
+# them: they are not put in backups. Patterns are matched from the right of
+# each path, so the first skips the folder and the second each file in it;
+# the debug switch itself, wake_debug/settings.json, is still backed up.
+backup_exclude:
+  - wake_debug/recordings
+  - wake_debug/recordings/*
+# Each decode hands the decoder a window of audio as a file, because that is
+# what Kaldi reads. Without this it would be a write to the container's
+# overlay on every wake word a satellite hears; with it the file never
+# leaves memory. It is 45 kB at a time.
+tmpfs: true
+homeassistant: 2026.12.0.dev0

@@ -1,0 +1,5 @@
+---
+build_from:
+  amd64: ghcr.sparkcr.cn/hassio-addons/debian-base:9.6.0
+args:
+  KOMODO_VERSION: 2.4.0

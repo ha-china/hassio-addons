@@ -1,0 +1,409 @@
+# Example dashboard for the metrics of resources/telegraf.conf.
+# Needs mini-graph-card, from HACS (https://gh-proxy.org/github.com/kalkih/mini-graph-card).
+# Add it under Settings → Dashboards → Add dashboard → New dashboard from scratch,
+# then ⋮ → Edit dashboard → ⋮ → Raw configuration editor, and paste this in.
+#
+# - Replace "myserver" with your server's name (Telegraf's host name), "eth0" with
+#   its network interface, "sda1" with its partition and "sda" with its disk.
+# - The network and disk rates come from Telegraf's derivative aggregator, as in
+#   the example config.
+# - For friendlier units, open each sensor's settings (the ⚙ in its dialog) and pick
+#   a display unit, e.g. Mbit/s for the network and disk rates, GiB for memory, TB
+#   for disks and d for the uptime.
+views:
+- title: Server
+  path: server
+  icon: mdi:server
+  type: sections
+  max_columns: 4
+  dense_section_placement: true
+  badges:
+  - type: entity
+    entity: sensor.myserver_system_uptime
+    name: Uptime
+    show_name: true
+    icon: mdi:clock-outline
+  - type: entity
+    entity: sensor.myserver_system_load1
+    name: Load
+    show_name: true
+  - type: entity
+    entity: sensor.myserver_temp_coretemp_package_id_0_temp
+    name: CPU
+    show_name: true
+  - type: entity
+    entity: sensor.myserver_mem_available
+    name: RAM free
+    show_name: true
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: myserver
+      icon: mdi:server
+    - type: gauge
+      entity: sensor.myserver_cpu_cpu_total_usage_active
+      name: CPU
+      min: 0
+      max: 100
+      needle: true
+      severity:
+        green: 0
+        yellow: 70
+        red: 90
+      grid_options:
+        columns: 6
+    - type: gauge
+      entity: sensor.myserver_mem_used_percent
+      name: RAM
+      min: 0
+      max: 100
+      needle: true
+      severity:
+        green: 0
+        yellow: 70
+        red: 90
+      grid_options:
+        columns: 6
+    - type: gauge
+      entity: sensor.myserver_swap_used_percent
+      name: Swap
+      min: 0
+      max: 100
+      needle: true
+      severity:
+        green: 0
+        yellow: 50
+        red: 80
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.myserver_system_load1
+      name: Load
+      icon: mdi:speedometer
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.myserver_cpu_cpu_total_usage_iowait
+      name: I/O wait
+      icon: mdi:timer-sand
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.myserver_mem_available
+      name: RAM free
+      icon: mdi:memory
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.myserver_system_uptime
+      name: Uptime
+      icon: mdi:clock-outline
+      grid_options:
+        columns: 6
+  - type: grid
+    column_span: 2
+    cards:
+    - type: heading
+      heading: History
+      icon: mdi:chart-line
+    - type: custom:mini-graph-card
+      name: CPU
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_cpu_cpu_total_usage_active
+        name: CPU
+      - entity: sensor.myserver_cpu_cpu_total_usage_iowait
+        name: I/O wait
+      hours_to_show: 72
+      points_per_hour: 4
+      line_width: 2
+      hour24: true
+      decimals: 1
+      lower_bound: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: true
+        state: true
+        name: true
+        icon: false
+    - type: custom:mini-graph-card
+      name: Memory
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_mem_used_percent
+        name: RAM
+      - entity: sensor.myserver_swap_used_percent
+        name: Swap
+      hours_to_show: 72
+      points_per_hour: 4
+      line_width: 2
+      hour24: true
+      decimals: 1
+      lower_bound: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: true
+        state: true
+        name: true
+        icon: false
+    - type: custom:mini-graph-card
+      name: Load
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_system_load1
+        name: 1 min
+      - entity: sensor.myserver_system_load5
+        name: 5 min
+      - entity: sensor.myserver_system_load15
+        name: 15 min
+      hours_to_show: 72
+      points_per_hour: 4
+      line_width: 2
+      hour24: true
+      decimals: 2
+      lower_bound: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: true
+        state: true
+        name: true
+        icon: false
+    - type: custom:mini-graph-card
+      name: Disk read
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_diskio_sda_read_bytes_rate
+        name: sda
+      hours_to_show: 24
+      points_per_hour: 4
+      line_width: 2
+      hour24: true
+      decimals: 1
+      lower_bound: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: false
+        state: true
+        name: true
+        icon: false
+    - type: custom:mini-graph-card
+      name: Disk write
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_diskio_sda_write_bytes_rate
+        name: sda
+      hours_to_show: 24
+      points_per_hour: 4
+      line_width: 2
+      hour24: true
+      decimals: 1
+      lower_bound: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: false
+        state: true
+        name: true
+        icon: false
+  - type: grid
+    cards:
+    - type: heading
+      heading: Storage
+      icon: mdi:harddisk
+    - type: gauge
+      entity: sensor.myserver_disk_sda1_used_percent
+      name: /
+      min: 0
+      max: 100
+      needle: true
+      severity:
+        green: 0
+        yellow: 80
+        red: 95
+      grid_options:
+        columns: 6
+    - type: glance
+      show_icon: false
+      state_color: false
+      columns: 1
+      entities:
+      - entity: sensor.myserver_disk_sda1_free
+        name: /
+      title: Free space
+  - type: grid
+    cards:
+    - type: heading
+      heading: Network
+      icon: mdi:lan
+    - type: custom:mini-graph-card
+      name: eth0
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_net_eth0_bytes_recv_rate
+        name: Download
+      - entity: sensor.myserver_net_eth0_bytes_sent_rate
+        name: Upload
+      hours_to_show: 24
+      points_per_hour: 4
+      line_width: 2
+      hour24: true
+      decimals: 2
+      lower_bound: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: true
+        state: true
+        name: true
+        icon: false
+    - type: glance
+      show_icon: false
+      state_color: false
+      columns: 2
+      entities:
+      - entity: sensor.myserver_net_eth0_bytes_recv
+        name: Received
+      - entity: sensor.myserver_net_eth0_bytes_sent
+        name: Sent
+      title: Since boot
+  - type: grid
+    cards:
+    - type: heading
+      heading: Temperatures
+      icon: mdi:thermometer
+    - type: glance
+      show_icon: false
+      state_color: false
+      columns: 2
+      entities:
+      - entity: sensor.myserver_temp_coretemp_package_id_0_temp
+        name: CPU
+      - entity: sensor.myserver_temp_nvme_composite_temp
+        name: NVMe
+    - type: custom:mini-graph-card
+      name: Temperatures
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_temp_coretemp_package_id_0_temp
+        name: CPU
+      - entity: sensor.myserver_temp_nvme_composite_temp
+        name: NVMe
+      hours_to_show: 72
+      points_per_hour: 4
+      line_width: 2
+      hour24: true
+      decimals: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: true
+        state: true
+        name: true
+        icon: false
+  - type: grid
+    column_span: 2
+    cards:
+    - type: heading
+      heading: Trends
+      icon: mdi:calendar-month
+    - type: custom:mini-graph-card
+      name: Last 7 days, hourly average
+      grid_options:
+        columns: 12
+      entities:
+      - entity: sensor.myserver_cpu_cpu_total_usage_active
+        name: CPU
+      - entity: sensor.myserver_mem_used_percent
+        name: RAM
+      - entity: sensor.myserver_cpu_cpu_total_usage_iowait
+        name: I/O wait
+      hours_to_show: 168
+      points_per_hour: 1
+      line_width: 2
+      hour24: true
+      decimals: 1
+      lower_bound: 0
+      height: 90
+      font_size: 60
+      font_size_header: 13
+      show:
+        extrema: false
+        average: false
+        fill: fade
+        labels: true
+        points: false
+        legend: true
+        state: true
+        name: true
+        icon: false
+      aggregate_func: avg
+    - type: statistics-graph
+      title: Last 30 days, daily average
+      grid_options:
+        columns: 12
+      days_to_show: 30
+      period: day
+      stat_types:
+      - mean
+      chart_type: line
+      entities:
+      - entity: sensor.myserver_cpu_cpu_total_usage_active
+        name: CPU
+      - entity: sensor.myserver_mem_used_percent
+        name: RAM
+      - entity: sensor.myserver_cpu_cpu_total_usage_iowait
+        name: I/O wait

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi Router</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="ap">
+      <svg class="ap-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l3.6-4.8A6 6 0 0 0 12 15a6 6 0 0 0-3.6 1.2L12 21m0-18C7.95 3 4.21 4.34 1.2 6.6L3 9a15 15 0 0 1 18 0l1.8-2.4C19.79 4.34 16.05 3 12 3m0 6c-2.7 0-5.19.89-7.2 2.4L6.6 13.8A9 9 0 0 1 12 12a9 9 0 0 1 5.4 1.8l1.8-2.4C17.19 9.89 14.7 9 12 9z"/></svg>
+      <div>
+        <h1 id="ssid">Wi-Fi Router</h1>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+    <span class="pill" id="status">Loading…</span>
+  </header>
+
+  <div class="error-banner" id="error" hidden></div>
+
+  <section class="stats">
+    <div class="stat"><span class="value" id="count-online">–</span><span class="label">Connected</span></div>
+    <div class="stat"><span class="value" id="count-known">–</span><span class="label">Known devices</span></div>
+    <div class="stat"><span class="value" id="count-blocked">–</span><span class="label">Blocked</span></div>
+    <div class="stat"><span class="value small" id="policy-internet">–</span><span class="label">Internet</span></div>
+    <div class="stat"><span class="value small" id="policy-lan">–</span><span class="label">LAN</span></div>
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-filter="online" class="active">Connected</button>
+        <button role="tab" data-filter="all">All</button>
+        <button role="tab" data-filter="blocked">Blocked</button>
+      </div>
+      <input type="search" id="search" placeholder="Search name, IP or MAC" aria-label="Search">
+    </div>
+    <table class="clients">
+      <thead>
+        <tr>
+          <th>Device</th><th>IP address</th><th>Signal</th><th>Connected</th>
+          <th>Traffic</th><th>Internet</th><th class="actions-col"><span class="sr">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+
+  <p class="footnote">Network settings (name, passphrase, addresses, internet and LAN access) are in the
+    app's <strong>Configuration</strong> tab. Changes here apply right away.</p>
+
+  <dialog id="edit">
+    <form method="dialog" id="edit-form">
+      <h2>Edit device</h2>
+      <p class="sub" id="edit-mac"></p>
+      <label>Name
+        <input name="device_name" maxlength="64" placeholder="e.g. Kitchen lamp">
+      </label>
+      <label>Reserved IP address
+        <span class="with-button">
+          <input name="reserved_ip" placeholder="Any free address" inputmode="decimal">
+          <button type="button" class="link" id="use-current">Use current</button>
+        </span>
+      </label>
+      <p class="hint" id="edit-hint"></p>
+      <p class="form-error" id="edit-error" hidden></p>
+      <div class="buttons">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="buttons">
+        <button value="cancel">Cancel</button>
+        <button value="ok" class="danger" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
