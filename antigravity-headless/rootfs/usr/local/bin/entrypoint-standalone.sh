@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LOG_LEVEL="$(echo "${LOG_LEVEL:-info}" | tr '[:upper:]' '[:lower:]')"
+case "${LOG_LEVEL}" in
+trace | debug) TTYD_LOG_LEVEL="7" ;;
+info | notice) TTYD_LOG_LEVEL="3" ;;
+*) TTYD_LOG_LEVEL="1" ;;
+esac
+export AGY_LOG_LEVEL="${LOG_LEVEL}"
+export AGY_AUTO_RESUME="${AGY_AUTO_RESUME:-true}"
+
+mkdir -p /root/.gemini/config/plugins/apt-package-persistence/rules /root/workspaces
+if [ ! -e /root/GitHub ]; then
+	ln -sfn /root/workspaces /root/GitHub
+fi
+
+# Configure yuhuan-dev/antigravity-usage-monitor CLI statusLine
+UM_PANEL="/usr/local/share/antigravity/usage-monitor/sidecars/panel"
+CLI_SETTINGS="/root/.gemini/antigravity-cli/settings.json"
+if [ -d "${UM_PANEL}" ] && [ ! -f "${CLI_SETTINGS}" ]; then
+	mkdir -p "$(dirname "${CLI_SETTINGS}")"
+	if command -v node >/dev/null 2>&1; then
+		jq -nc --arg cmd "node ${UM_PANEL}/cli-statusline.mjs" \
+			'{statusLine: {command: $cmd, stack_with_default: true}}' >"${CLI_SETTINGS}"
+	fi
+fi
+
+# Install/update zackruce/antigravity-token-guard (hooks, bin/*.py, GEMINI.md; preserve AGY-Context-Plugin statusLine)
+ATG_SRC="/usr/local/share/antigravity/antigravity-token-guard"
+if [ -f "${ATG_SRC}/install.py" ]; then
+	python3 "${ATG_SRC}/install.py" --target /root/.gemini --no-statusline --skip-tests >/dev/null 2>&1 || echo "[entrypoint] Warning: antigravity-token-guard install failed"
+fi
+
+if [ -x /opt/antigravity-config/sync-config.sh ]; then
+	/opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
+fi
+
+if [ -f "${ATG_SRC}/GEMINI.md" ] && [ -f /root/.gemini/GEMINI.md ]; then
+	if ! cmp -s "${ATG_SRC}/GEMINI.md" /root/.gemini/GEMINI.md; then
+		mkdir -p /root/.gemini/config/rules
+		cp -f "${ATG_SRC}/GEMINI.md" /root/.gemini/config/rules/token-guard.md
+	else
+		rm -f /root/.gemini/config/rules/token-guard.md
+	fi
+fi
+
+if [ ! -f /root/.gitconfig ]; then
+	cat <<'EOF' >/root/.gitconfig
+[user]
+	name = faserf-hermes-agent[bot]
+	email = 342667397+faserf-hermes-agent[bot]@users.noreply.github.com
+[safe]
+	directory = *
+EOF
+fi
+
+rm -f /var/run/crond.pid /run/crond.pid
+cron || true
+
+export AGY_WORK_DIR="${AGY_WORK_DIR:-/root/workspaces}"
+export AGY_ENABLE_TERMINAL="${AGY_ENABLE_TERMINAL:-true}"
+export AGY_GEMINI_DIR="/root/.gemini"
+export AGY_BIN="/usr/local/bin/agy-bin"
+export OMNIROUTE_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
+export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
+if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
+	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
+fi
+if [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
+	_fac_home=""
+	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
+		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then
+			_fac_home="${_cand}"
+			break
+		fi
+	done
+	if [ -n "${_fac_home}" ]; then
+		export FREE_ANTIGRAVITY_HOME="${_fac_home}"
+		(
+			while true; do
+				FREE_ANTIGRAVITY_HOME="${_fac_home}" AGY_BIN="/usr/local/bin/agy-bin" /usr/local/bin/free-antigravity-proxy.mjs --serve >/tmp/free-antigravity-proxy.log 2>&1 || true
+				sleep 2
+			done
+		) &
+		sleep 0.5
+	fi
+fi
+
+if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
+	/usr/local/bin/setup-ha-harness.sh || echo "[entrypoint] Warning: setup-ha-harness.sh failed"
+fi
+if [ -x /usr/local/bin/setup-agy-governance.sh ]; then
+	/usr/local/bin/setup-agy-governance.sh || echo "[entrypoint] Warning: setup-agy-governance.sh failed"
+fi
+# shellcheck disable=SC1091
+[ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
+
+AGY_REMOTE_NAME="${AGY_REMOTE_NAME:-}"
+if [ -z "${AGY_REMOTE_NAME}" ]; then
+	_host_short="$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo 'antigravity')"
+	_host_clean="$(printf '%s' "${_host_short}" | sed -E 's/^[0-9a-f]{8}-//')"
+	if [ -n "${AGY_NODE:-}" ] && [ "${AGY_NODE}" != "standalone" ]; then
+		AGY_REMOTE_NAME="${_host_clean}"
+	else
+		AGY_REMOTE_NAME="${_host_clean}"
+	fi
+fi
+export AGY_REMOTE_NAME
+
+if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
+	agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
+	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+fi
+
+agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
+(
+	_hub_args=(--hub --hub-port 4400 --server --add-dir "${AGY_WORK_DIR}")
+	if [ "${AGY_ALLOW_TURBO:-false}" = "true" ]; then
+		_hub_args+=(--dangerously-skip-permissions)
+	fi
+	while true; do
+		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
+		sleep 3
+	done
+) &
+
+if [ "${AGY_ENABLE_TERMINAL}" = "true" ]; then
+	(
+		while true; do
+			ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint || true
+			sleep 2
+		done
+	) &
+fi
+
+echo "[antigravity-headless] Standalone container started (node=${AGY_NODE:-standalone}, fastapi=:7681, log_level=${LOG_LEVEL})"
+export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
+export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
+if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
+	(
+		while true; do
+			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >/dev/null 2>&1 || true
+			sleep 3
+		done
+	) &
+fi
+
+export PORT=7681
+export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
+PY_BIN="${AGY_API_VENV:-/opt/agy-api-venv}/bin/python"
+[ -x "${PY_BIN}" ] || PY_BIN="python3"
+cd /opt/antigravity-api
+while true; do
+	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${LOG_LEVEL}" || true
+	echo "[antigravity-headless] FastAPI uvicorn exited; restarting in 2s..."
+	sleep 2
+done

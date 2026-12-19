@@ -1,0 +1,43 @@
+---
+configuration:
+  telegraf_topic:
+    name: Telegraf topic
+    description: >-
+      MQTT topic filter that Telegraf publishes to (the topic of its outputs.mqtt).
+  log_level:
+    name: Log level
+    description: >-
+      How much to log. "debug" logs every message received.
+  mqtt_broker:
+    name: MQTT broker
+    description: >-
+      Host name or IP of an external MQTT broker. Leave empty to use the broker of
+      Home Assistant, e.g. the Mosquitto broker app.
+  mqtt_port:
+    name: MQTT port
+    description: Port of the external MQTT broker. Default 1883.
+  mqtt_user:
+    name: MQTT user
+    description: >-
+      Login for the MQTT broker. Leave empty to use the credentials Home Assistant
+      provides, or for a broker without authentication.
+  mqtt_pass:
+    name: MQTT password
+    description: Password of the MQTT user.
+  calc_rate:
+    name: Rates
+    description: >-
+      Comma-separated sensor IDs (as in the log, "Added measurement UID") of counters
+      to also report as a rate per second, in a sensor ending in _dt. Telegraf's
+      derivative aggregator does this at the source, and is simpler: see the
+      documentation.
+  expire_after:
+    name: Unavailable after (seconds)
+    description: >-
+      Seconds without data after which a sensor shows as unavailable, e.g. when its
+      server is down. Empty or 0 to turn off.
+  cleanup_after:
+    name: Remove after (hours)
+    description: >-
+      Hours without data after which a sensor is removed from Home Assistant, and its
+      device once empty. Empty or 0 to turn off; 168 (a week) is a good value.

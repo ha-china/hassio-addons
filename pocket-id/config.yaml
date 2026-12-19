@@ -1,0 +1,29 @@
+name: Pocket ID
+version: 1.5.2
+slug: pocket-id
+description: Simple OIDC provider for passkey authentication
+url: https://gh-proxy.org/github.com/einschmidt/app-pocket-id
+arch:
+- amd64
+- aarch64
+options:
+  log_level: info
+  APP_URL: http://localhost
+  TRUST_PROXY: false
+  TRUST_PROXY_LIST: ''
+schema:
+  log_level: list(debug|info|warn|error)
+  APP_URL: str
+  TRUST_PROXY: bool
+  TRUST_PROXY_LIST: str?
+  MAXMIND_LICENSE_KEY: str?
+ports:
+  1411/tcp: 1411
+init: false
+map:
+- type: data
+  path: /app/data
+breaking_versions:
+- v1.3.0
+- v1.5.0
+image: ghcr.sparkcr.cn/einschmidt/pocket-id

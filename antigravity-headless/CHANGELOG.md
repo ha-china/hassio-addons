@@ -1,0 +1,208 @@
+# Changelog
+
+## 1.3.0 (2026-12-18)
+
+### ✨ New Features
+
+- **antigravity-headless:** Upgrade to CLI 1.6.0 with --hub, shared agy server, MDM governance, and custom themes ([062e48204](https://github.com/FaserF/hassio-addons/commit/062e48204))
+## 1.2.4 (2026-12-18)
+
+- Manual release via Orchestrator
+
+## 1.2.3 (2026-12-18)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Bundle ha_addon_base and remove duplicate profile.d sidecar loop ([97dcb7465](https://github.com/FaserF/hassio-addons/commit/97dcb7465))
+
+## 1.2.2 (2026-12-18)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add BLACKICE Colab GPU/Goal/Audit APIs, fix WebUI WS quota refresh, and fix CLI version detection ([9468427da](https://github.com/FaserF/hassio-addons/commit/9468427da))
+- **antigravity-headless:** Set deterministic OS/node name for agy remote-control ([62504dfc2](https://github.com/FaserF/hassio-addons/commit/62504dfc2))
+- **antigravity-headless:** Add optional free-antigravity-cli + OmniRoute cascades & fix CI ([892b17e69](https://github.com/FaserF/hassio-addons/commit/892b17e69))
+- **antigravity-headless:** Add native QuotaNap engine, BarYamin v1.8 UX modules, centralized FaserF Glass/OLED/Minimal themes, and credits ([177946cb6](https://github.com/FaserF/hassio-addons/commit/177946cb6))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Cache agy-bin patch sig to prevent OOM and fix healthcheck ([c7d493fb2](https://github.com/FaserF/hassio-addons/commit/c7d493fb2))
+- **antigravity-headless:** Map notice/fatal log_level for uvicorn ([d38cc67ca](https://github.com/FaserF/hassio-addons/commit/d38cc67ca))
+- **antigravity-headless:** Enable OmniRoute custom providers via singleton proxy and auto-sync ([6da013441](https://github.com/FaserF/hassio-addons/commit/6da013441))
+- **antigravity-api:** Add root runtime aliases and /cluster/integrations-sync for HA integration ([30d921224](https://github.com/FaserF/hassio-addons/commit/30d921224))
+- **antigravity-headless:** Resolve ruff UP035/UP041/E402 lint errors ([e5d16d435](https://github.com/FaserF/hassio-addons/commit/e5d16d435))
+- **antigravity-api:** Await async git_ops functions with Path(cwd) ([bce22414a](https://github.com/FaserF/hassio-addons/commit/bce22414a))
+- **antigravity-api:** Pass local_accounts, account_quotas, current_account to select_best_account ([e02a40f00](https://github.com/FaserF/hassio-addons/commit/e02a40f00))
+- **antigravity-api:** Normalize and wrap /cluster/peers response dict ([03f79777c](https://github.com/FaserF/hassio-addons/commit/03f79777c))
+- **antigravity-api:** Fix /config/auto-resume dict response and resume_conversation args ([5a0e98ff2](https://github.com/FaserF/hassio-addons/commit/5a0e98ff2))
+- **antigravity-api:** Await async build_capabilities_snapshot directly ([6c42d5778](https://github.com/FaserF/hassio-addons/commit/6c42d5778))
+- **antigravity-headless:** Install fastapi, uvicorn, and pydantic in HA_DEV_VENV ([8188e6f6e](https://github.com/FaserF/hassio-addons/commit/8188e6f6e))
+
+## 1.2.1 (2026-12-18)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add BLACKICE Colab GPU/Goal/Audit APIs, fix WebUI WS quota refresh, and fix CLI version detection ([9468427da](https://github.com/FaserF/hassio-addons/commit/9468427da))
+- **antigravity-headless:** Set deterministic OS/node name for agy remote-control ([62504dfc2](https://github.com/FaserF/hassio-addons/commit/62504dfc2))
+- **antigravity-headless:** Add optional free-antigravity-cli + OmniRoute cascades & fix CI ([892b17e69](https://github.com/FaserF/hassio-addons/commit/892b17e69))
+- **antigravity-headless:** Add native QuotaNap engine, BarYamin v1.8 UX modules, centralized FaserF Glass/OLED/Minimal themes, and credits ([177946cb6](https://github.com/FaserF/hassio-addons/commit/177946cb6))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Enable OmniRoute custom providers via singleton proxy and auto-sync ([6da013441](https://github.com/FaserF/hassio-addons/commit/6da013441))
+- **antigravity-api:** Add root runtime aliases and /cluster/integrations-sync for HA integration ([30d921224](https://github.com/FaserF/hassio-addons/commit/30d921224))
+- **antigravity-headless:** Resolve ruff UP035/UP041/E402 lint errors ([e5d16d435](https://github.com/FaserF/hassio-addons/commit/e5d16d435))
+- **antigravity-api:** Await async git_ops functions with Path(cwd) ([bce22414a](https://github.com/FaserF/hassio-addons/commit/bce22414a))
+- **antigravity-api:** Pass local_accounts, account_quotas, current_account to select_best_account ([e02a40f00](https://github.com/FaserF/hassio-addons/commit/e02a40f00))
+- **antigravity-api:** Normalize and wrap /cluster/peers response dict ([03f79777c](https://github.com/FaserF/hassio-addons/commit/03f79777c))
+- **antigravity-api:** Fix /config/auto-resume dict response and resume_conversation args ([5a0e98ff2](https://github.com/FaserF/hassio-addons/commit/5a0e98ff2))
+- **antigravity-api:** Await async build_capabilities_snapshot directly ([6c42d5778](https://github.com/FaserF/hassio-addons/commit/6c42d5778))
+- **antigravity-headless:** Install fastapi, uvicorn, and pydantic in HA_DEV_VENV ([8188e6f6e](https://github.com/FaserF/hassio-addons/commit/8188e6f6e))
+
+## 1.2.0 (2026-12-17)
+
+### ✨ New Features
+
+- **antigravity-headless:** Replace AGY-Context-Plugin with usage-monitor and add antigravity-api ([325e56874](https://github.com/FaserF/hassio-addons/commit/325e56874))
+- **addons:** Centralize discovery/OIDC/terminal bootstrap and retire googlehome addon ([56ea84fd5](https://github.com/FaserF/hassio-addons/commit/56ea84fd5))
+- **antigravity-headless:** Add 24/7 Scrum dashboard, MariaDB/SQLite store, quota recovery & OmniRoute pre-filter ([4cb6c2f36](https://github.com/FaserF/hassio-addons/commit/4cb6c2f36))
+
+### 🐛 Bug Fixes
+
+- **security:** Resolve Dependabot and Code Scanning alerts across add-ons ([c08dbf8e6](https://github.com/FaserF/hassio-addons/commit/c08dbf8e6))
+- **addons:** Move nginx to services, extend dbf heartbeat, use app_config ([6c7803d05](https://github.com/FaserF/hassio-addons/commit/6c7803d05))
+- **antigravity-headless:** Fix UP035 imports and CLUSTER_BOOT_TASK_KEY mypy type ([2322bddbe](https://github.com/FaserF/hassio-addons/commit/2322bddbe))
+- **antigravity-headless:** Allow HA Core access to Scrum API and retry cluster discovery ([1eeeba897](https://github.com/FaserF/hassio-addons/commit/1eeeba897))
+- **antigravity-headless:** Clamp weekly/ToS quotas, auto-discover cluster peers & sync OAuth accounts ([ef7cfa5b2](https://github.com/FaserF/hassio-addons/commit/ef7cfa5b2))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency antigravity-cli to v1.5.32 ([#1521](https://github.com/FaserF/hassio-addons/issues/1521)) ([57e7e6760](https://github.com/FaserF/hassio-addons/commit/57e7e6760))
+
+## 1.1.8 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Use AppKey in server.py, configure pytest loop scope, enhance accounts UI ([414077c1a](https://github.com/FaserF/hassio-addons/commit/414077c1a))
+- **antigravity-headless:** Family ToS/quota sync, Pro Trial limits, READMEs & workflows ([ec6da6a7c](https://github.com/FaserF/hassio-addons/commit/ec6da6a7c))
+
+## 1.1.7 (2026-12-16)
+
+### ✨ New Features
+
+- **antigravity-headless:** V1.1.6 persistent /config/.gemini, Oracle parity sync, session list & cluster discovery ([007d9a305](https://github.com/FaserF/hassio-addons/commit/007d9a305))
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+- **antigravity-headless:** Add unified SQLite runtime store, proactive engine, retention cleanup & shared runtime API ([c4f30f385](https://github.com/FaserF/hassio-addons/commit/c4f30f385))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Resolve remaining mypy errors for CI ([7e581ea56](https://github.com/FaserF/hassio-addons/commit/7e581ea56))
+- **antigravity-headless:** Universal CLI updater, live quota WS push & topbar redesign ([6ac24bb3f](https://github.com/FaserF/hassio-addons/commit/6ac24bb3f))
+
+## 1.1.5 (2026-12-15)
+
+### ✨ New Features
+
+- **antigravity-headless:** Mcphub/paseo sync, github_token validation, /api/generate, compact & orphan pruning (credit morhimi/ha-antigravity-app) ([30f9126ae](https://github.com/FaserF/hassio-addons/commit/30f9126ae))
+
+### 📌 Release Note
+
+- Synchronized release with FaserF/ha-agy-headless v1.1.5
+
+## 1.1.4 (2026-12-15)
+
+### 📌 Release Note
+
+- Synchronized release with FaserF/ha-agy-headless v1.1.4
+
+## 1.1.3 (2026-12-15)
+
+### ✨ New Features
+
+- **antigravity-headless:** ToS-safe cluster sync, dynamic CLI capabilities, git diff + vscode/paseo, ha-mcp auto-setup, UI/quota/terminal fixes ([68b613d15](https://github.com/FaserF/hassio-addons/commit/68b613d15))
+
+### 📌 Release Note
+
+- Synchronized release with FaserF/ha-agy-headless v1.1.3
+
+## 1.1.2 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Show all sessions, thinking level, quotas, terminal auth, multi-server proxy, auto mode ([b18d3da8f](https://github.com/FaserF/hassio-addons/commit/b18d3da8f))
+
+## 1.1.1 (2026-12-14)
+
+### ✨ New Features
+
+- **antigravity-headless:** Extract agy_quota_probe helper and wire into status server ([590ee13d4](https://github.com/FaserF/hassio-addons/commit/590ee13d4))
+- **antigravity-headless:** Support supervisor unix socket in ha-dev and discovery, add deprecation notice to readme script ([7e44d9915](https://github.com/FaserF/hassio-addons/commit/7e44d9915))
+- **antigravity-headless:** Integrate antigravity-token-guard, gh auth persistence, and CLI tools ([08086b8de](https://github.com/FaserF/hassio-addons/commit/08086b8de))
+- **antigravity-headless:** Mobile ACP Web UI, integrated terminal, custom HA MCP & multi-account quota ([#1507](https://github.com/FaserF/hassio-addons/issues/1507)) ([970979515](https://github.com/FaserF/hassio-addons/commit/970979515))
+- **antigravity-headless:** Add 24/7 local watchdog, unfinished task detection, and auto-resume ([ca3685a57](https://github.com/FaserF/hassio-addons/commit/ca3685a57))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Narrow buckets list type for mypy in agy_quota_probe ([339715fd3](https://github.com/FaserF/hassio-addons/commit/339715fd3))
+- **antigravity-headless:** Parse AGY-Context-Plugin/agy-usage groups, Cloud Code PA fallback, and semver version ([70ba9d821](https://github.com/FaserF/hassio-addons/commit/70ba9d821))
+
+### 📚 Documentation
+
+- **antigravity-headless:** Add Credits section ([ec25316dc](https://github.com/FaserF/hassio-addons/commit/ec25316dc))
+
+## 1.1.0 (2026-12-14)
+
+### ✨ New Features
+
+- **antigravity-headless:** Integrate AGY-Context-Plugin, fix log_level, add ttyd login banner & config_sync_repo ([21da37c6](https://github.com/FaserF/hassio-addons/commit/21da37c6))
+- **antigravity-headless:** Add /accounts/login and /accounts/logout endpoints ([b768cea5](https://github.com/FaserF/hassio-addons/commit/b768cea5))
+- **antigravity-headless:** Expose primary mac_address in /health and /status ([4afec214](https://github.com/FaserF/hassio-addons/commit/4afec214))
+- **antigravity-headless:** Support target account selection on POST /switch ([ec0aba77](https://github.com/FaserF/hassio-addons/commit/ec0aba77))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Symlink /root/GitHub to /root/workspaces ([2bc278ef](https://github.com/FaserF/hassio-addons/commit/2bc278ef))
+- **antigravity-headless:** Ignore defunct zombie processes in agy activity check ([4fc587a2](https://github.com/FaserF/hassio-addons/commit/4fc587a2))
+
+### 🔧 Maintenance
+
+- **antigravity-headless:** Track antigravity-cli via github-releases in Renovate ([67672df7](https://github.com/FaserF/hassio-addons/commit/67672df7))
+
+## 1.0.0 (2026-12-13)
+
+### ✨ New Features
+
+- **antigravity-headless:** Support target account selection on POST /switch ([ec0aba77](https://github.com/FaserF/hassio-addons/commit/ec0aba77))
+- **antigravity-headless:** Add standalone Docker image and local status API ([5ad7c866](https://github.com/FaserF/hassio-addons/commit/5ad7c866))
+- **antigravity-headless:** Add auto_install_integration, discovery & release_sync ([09a8695d](https://github.com/FaserF/hassio-addons/commit/09a8695d))
+- **antigravity-headless:** Include optional herdr multiplexer ([aa9b3f15](https://github.com/FaserF/hassio-addons/commit/aa9b3f15))
+- **antigravity-headless:** Switch to base-debian:trixie with HA dev tools and test instance ([a406076e](https://github.com/FaserF/hassio-addons/commit/a406076e))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Ignore defunct zombie processes in agy activity check ([4fc587a2](https://github.com/FaserF/hassio-addons/commit/4fc587a2))
+- **antigravity-headless:** Fix list schema and agy tarball binary extraction ([315a36d9](https://github.com/FaserF/hassio-addons/commit/315a36d9))
+- **antigravity-headless:** Fix list schema and wire custom.antigravity-cli renovate datasource ([10875ad2](https://github.com/FaserF/hassio-addons/commit/10875ad2))
+- **antigravity-headless:** Add gcc and python3-dev for wheel builds ([d2d2531c](https://github.com/FaserF/hassio-addons/commit/d2d2531c))
+- **antigravity-headless:** Remove unavailable docker.io pkg on trixie ([81365781](https://github.com/FaserF/hassio-addons/commit/81365781))
+
+### 🔧 Maintenance
+
+- **renovate:** Track ANTIGRAVITY_VERSION and auto-release major/minor only ([75fd7237](https://github.com/FaserF/hassio-addons/commit/75fd7237))
+
+## 0.3.0 (2026-12-13)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add standalone Docker image and local status API ([5ad7c866](https://github.com/FaserF/hassio-addons/commit/5ad7c866))
+
+## 0.2.0
+
+- Switched base image to `ghcr.io/home-assistant/base-debian:trixie` for parity with all Home Assistant add-ons.
+- Pre-installed HA integration & add-on dev tools (`ruff`, `mypy`, `pytest`, `pytest-homeassistant-custom-component`, `yamllint`, `shellcheck`, `/usr/local/bin/ha-dev`).
+- Added configurable integrated Home Assistant Dev Test Instance (`enable_ha_dev_instance`, `ha_dev_port`, `ha_dev_config_dir`).
+
+## 0.1.0
+
+- Initial release based on `yottabit42/antigravity_headless`.
+- Replaces deprecated `.unsupported/antigravity-server`.

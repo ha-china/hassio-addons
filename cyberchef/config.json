@@ -1,0 +1,29 @@
+{
+  "arch": [
+    "amd64",
+    "aarch64"
+  ],
+  "boot": "auto",
+  "description": "[老王杂谈说]：CyberChef 是一个简单直观的 Web 应用程序，可在浏览器中执行各种“网络”操作。",
+  "environment": {},
+  "map": [],
+  "image": "ghcr.sparkcr.cn/gchq/cyberchef",
+  "version": "11.7.0",
+  "name": "CyberChef",
+  "options": {},
+  "ports": {
+    "80/tcp": "80"
+  },
+  "ports_description": {
+    "80/tcp": "Web interface"
+  },
+  "schema": {},
+  "slug": "cyberchef",
+  "startup": "services",
+  "upstream": "11.3.0",
+  "url": "https://gh-proxy.org/github.com/jdeath/homeassistant-addons",
+  "webui": "[PROTO:ssl]://[HOST]:[PORT:8081]",
+  "panel_admin": false,
+  "ingress": true,
+  "ingress_port": 80
+}

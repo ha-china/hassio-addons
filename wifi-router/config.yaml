@@ -1,0 +1,74 @@
+---
+name: Wi-Fi Router
+version: 1.0.2
+slug: wifi-router
+description: >-
+  [老王杂谈说]：专为您的物联网设备设计的 Wi-Fi 接入点，支持 DHCP、按设备管理互联网和局域网控制，并配有列出连接设备的网页。
+url: https://gh-proxy.org/github.com/joaofl/hassio-addons/tree/master/wifi-router
+arch:
+  - aarch64
+  - amd64
+# Before the integrations that talk to the devices on its network
+startup: system
+boot: auto
+init: false
+# The access point, its addresses and firewall rules live in the host's network
+host_network: true
+# NetworkManager (through D-Bus) must leave the Wi-Fi interface alone
+host_dbus: true
+privileged:
+  - NET_ADMIN
+  - NET_RAW
+devices:
+  - /dev/rfkill
+services:
+  - mqtt:want
+ingress: true
+ingress_port: 8199
+panel_icon: mdi:router-wireless
+panel_title: Wi-Fi Router
+options:
+  interface: wlan0
+  ssid: ""
+  passphrase: ""
+  band: "2.4"
+  channel: 0
+  country: ""
+  hide_ssid: false
+  mode: router
+  address: 192.168.50.1
+  netmask: 255.255.255.0
+  client_internet: false
+  client_lan: false
+  client_isolation: false
+  device_trackers: false
+  dns_servers: []
+  hostapd_options: []
+  dnsmasq_options: []
+  log_level: info
+schema:
+  interface: str
+  ssid: str
+  passphrase: password
+  band: list(2.4|5)
+  channel: int(0,177)
+  country: match(^([A-Za-z]{2})?$)?
+  hide_ssid: bool
+  mode: list(router|bridge)
+  address: str
+  netmask: str
+  dhcp_start: str?
+  dhcp_end: str?
+  lease_hours: int(1,)?
+  dns_servers:
+    - str
+  client_internet: bool
+  client_lan: bool
+  client_isolation: bool
+  upstream_interface: str?
+  device_trackers: bool
+  hostapd_options:
+    - str
+  dnsmasq_options:
+    - str
+  log_level: list(debug|info|warning|error)

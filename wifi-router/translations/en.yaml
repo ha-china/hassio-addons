@@ -1,0 +1,97 @@
+---
+configuration:
+  interface:
+    name: Wi-Fi interface
+    description: >-
+      The Wi-Fi adapter to run the access point on, e.g. wlan0. If it is wrong, the log
+      lists the ones found.
+  ssid:
+    name: Network name (SSID)
+    description: The name of the Wi-Fi network, up to 32 characters.
+  passphrase:
+    name: Passphrase
+    description: The Wi-Fi password (WPA2), 8 to 63 characters.
+  band:
+    name: Band
+    description: >-
+      2.4 GHz reaches further and is what most IoT devices use; 5 GHz is faster, if the
+      adapter supports it as an access point.
+  channel:
+    name: Channel
+    description: The Wi-Fi channel; 0 for the default (6 on 2.4 GHz, 36 on 5 GHz).
+  country:
+    name: Country
+    description: >-
+      Two-letter country code (e.g. NL), so the access point uses the channels and power
+      allowed there. Needed for most 5 GHz channels.
+  hide_ssid:
+    name: Hide the network name
+    description: Don't broadcast the network name; devices must know it to connect.
+  mode:
+    name: Mode
+    description: >-
+      router: the devices get a network of their own, behind Home Assistant (NAT). bridge:
+      they join your LAN and get addresses of it (set the first and last DHCP address to a
+      range your router doesn't give out). See the documentation.
+  address:
+    name: Address
+    description: >-
+      Router mode: Home Assistant's address on the Wi-Fi network, and the network's
+      gateway. Use a network that differs from your LAN, e.g. 192.168.50.1 when the LAN is
+      192.168.1.x.
+  netmask:
+    name: Netmask
+    description: Router mode; the size of the Wi-Fi network, 255.255.255.0 gives 254 addresses.
+  dhcp_start:
+    name: First DHCP address
+    description: >-
+      Start of the addresses given to devices. Default .100 (in a /24 network). Needed in
+      bridge mode: an address of your LAN that its router doesn't give out.
+  dhcp_end:
+    name: Last DHCP address
+    description: >-
+      End of the addresses given to devices. Default .200 (in a /24 network). Needed in
+      bridge mode.
+  lease_hours:
+    name: DHCP lease time (hours)
+    description: How long a device keeps its address before renewing it. Default 24.
+  dns_servers:
+    name: DNS servers
+    description: >-
+      DNS servers to give to the devices. Default: Home Assistant itself, which also
+      resolves device names (e.g. kitchen-lamp.lan); in bridge mode, your router.
+  client_internet:
+    name: Internet access
+    description: >-
+      Let devices reach the internet. Off keeps IoT devices from phoning home; each
+      device can be allowed or blocked on the app's page.
+  client_lan:
+    name: LAN access
+    description: >-
+      Let devices reach your LAN (other computers, printers...). The LAN can always
+      reach the devices, e.g. to open their web page. Home Assistant itself and its
+      apps are always reachable.
+  client_isolation:
+    name: Client isolation
+    description: Keep the devices on the Wi-Fi from reaching each other.
+  upstream_interface:
+    name: Upstream interface
+    description: >-
+      The interface towards the LAN and the internet. Default: the one with the default
+      route, e.g. eth0 or end0.
+  device_trackers:
+    name: Device trackers
+    description: >-
+      A device tracker in Home Assistant for each device, home while it is connected.
+      Needs MQTT (e.g. the Mosquitto broker app).
+  hostapd_options:
+    name: Extra hostapd options
+    description: >-
+      Lines added to hostapd's configuration, e.g. "ht_capab=[HT40+]". They override the
+      app's own.
+  dnsmasq_options:
+    name: Extra dnsmasq options
+    description: Lines added to dnsmasq's configuration, e.g. "address=/printer.lan/192.168.50.10".
+  log_level:
+    name: Log level
+    description: How much to log.
