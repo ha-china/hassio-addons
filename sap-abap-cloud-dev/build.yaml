@@ -1,0 +1,4 @@
+---
+# renovate: datasource=docker depName=ghcr.sparkcr.cn/hassio-addons/debian-base
+build_from:
+  amd64: "ghcr.sparkcr.cn/hassio-addons/debian-base:9.3.0"

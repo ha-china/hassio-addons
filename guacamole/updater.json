@@ -1,0 +1,11 @@
+{
+  "dockerhub_by_date": true,
+  "github_beta": false,
+  "github_tagfilter": "~^github-pg18-noble$",
+  "last_update": "2026-12-22",
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "guacamole",
+  "source": "dockerhub",
+  "upstream_repo": "abesnier/guacamole",
+  "upstream_version": "github-pg18-noble-2026-12-14"
+}

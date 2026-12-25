@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Map Home Assistant Add-on / Docker options into Antigravity MDM governance
+# and install the single unified `faserf-agy-suite` plugin (removing legacy duplicates).
+
+GEMINI_DIR="${AGY_GEMINI_DIR:-/root/.gemini}"
+SUITE_DST="${GEMINI_DIR}/config/plugins/faserf-agy-suite"
+THEMES_DIR="${GEMINI_DIR}/antigravity-cli/themes"
+CLI_SETTINGS="${GEMINI_DIR}/antigravity-cli/settings.json"
+MDM_DIR="/etc/antigravity"
+MDM_FILE="${MDM_DIR}/managed_settings.json"
+
+# renovate: datasource=github-releases depName=FaserF/repo-template
+SUITE_REPO="${FASERF_SUITE_REPO:-${FASERF_THEME_REPO:-FaserF/repo-template}}"
+ENABLE_SUITE="${AGY_FASERF_SUITE:-true}"
+ENABLE_THEME="${AGY_FASERF_THEME:-true}"
+ENABLE_OFFLOAD="${AGY_FASERF_OFFLOAD:-true}"
+ENABLE_FLEET="${AGY_FASERF_FLEET:-true}"
+ENABLE_MEMORY="${AGY_VECTOR_QUERY_ENABLED:-true}"
+ENABLE_MEMORY_SYNC="${AGY_VECTOR_SYNC_ENABLED:-false}"
+ENABLE_OPTIMIZER="${AGY_PROMPT_OPTIMIZER_ENABLED:-false}"
+RELAY_MODE="${AGY_RELAY_MODE:-off}"
+LOG_LEVEL="${AGY_LOG_LEVEL:-info}"
+LOG_FORMAT="${AGY_LOG_FORMAT:-ha}"
+ENABLE_ISSUE_REPORTER="${AGY_ISSUE_REPORTER_ENABLED:-false}"
+ISSUE_REPORTER_MODE="${AGY_ISSUE_REPORTER_MODE:-preview}"
+ISSUE_REPORTER_REPO="${AGY_ISSUE_REPORTER_REPO:-FaserF/repo-template}"
+ALLOW_TURBO="${AGY_ALLOW_TURBO:-false}"
+ENABLE_HOOKS="${AGY_ENABLE_SAFETY_HOOKS:-true}"
+EXEC_MODE="${AGY_DEFAULT_MODE:-auto}"
+WORK_DIR="${AGY_WORK_DIR:-/homeassistant}"
+
+# Read Home Assistant add-on options when available
+if [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
+	opt_bool() { jq -r --arg k "$1" --arg d "$2" 'if has($k) then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
+	opt_str() { jq -r --arg k "$1" --arg d "$2" 'if has($k) and .[$k] != null then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
+	[ -z "${AGY_FASERF_SUITE:-}" ] && ENABLE_SUITE="$(opt_bool enable_agy_suite true)"
+	[ -z "${AGY_FASERF_THEME:-}" ] && ENABLE_THEME="$(opt_bool enable_faserf_theme true)"
+	[ -z "${AGY_FASERF_OFFLOAD:-}" ] && ENABLE_OFFLOAD="$(opt_bool enable_offload true)"
+	[ -z "${AGY_FASERF_FLEET:-}" ] && ENABLE_FLEET="$(opt_bool enable_fleet true)"
+	[ -z "${AGY_VECTOR_QUERY_ENABLED:-}" ] && ENABLE_MEMORY="$(opt_bool vector_query_enabled true)"
+	[ -z "${AGY_VECTOR_SYNC_ENABLED:-}" ] && ENABLE_MEMORY_SYNC="$(opt_bool vector_sync_enabled false)"
+	[ -z "${AGY_PROMPT_OPTIMIZER_ENABLED:-}" ] && ENABLE_OPTIMIZER="$(opt_bool enable_prompt_optimizer false)"
+	[ -z "${AGY_RELAY_MODE:-}" ] && RELAY_MODE="$(opt_str relay_mode off)"
+	[ -z "${AGY_LOG_LEVEL:-}" ] && LOG_LEVEL="$(opt_str log_level info)"
+	[ -z "${AGY_LOG_FORMAT:-}" ] && LOG_FORMAT="$(opt_str log_format ha)"
+	[ -z "${AGY_ISSUE_REPORTER_ENABLED:-}" ] && ENABLE_ISSUE_REPORTER="$(opt_bool enable_issue_reporter false)"
+	[ -z "${AGY_ISSUE_REPORTER_MODE:-}" ] && ISSUE_REPORTER_MODE="$(opt_str issue_reporter_mode preview)"
+	[ -z "${AGY_ISSUE_REPORTER_REPO:-}" ] && ISSUE_REPORTER_REPO="$(opt_str issue_reporter_repo FaserF/repo-template)"
+fi
+
+mkdir -p "${MDM_DIR}" "${THEMES_DIR}" "${GEMINI_DIR}/config/plugins"
+
+# 1. MDM Admin Governance Controls
+jq -nc \
+	--argjson allowTurbo "$([ "${ALLOW_TURBO}" = "true" ] && echo true || echo false)" \
+	--argjson safetyHooks "$([ "${ENABLE_HOOKS}" = "true" ] && echo true || echo false)" \
+	--arg execMode "${EXEC_MODE}" \
+	--arg workDir "${WORK_DIR}" \
+	'{
+		managedBy: "antigravity-headless",
+		allowBypassPermissions: $allowTurbo,
+		defaultMode: $execMode,
+		workspaceRoot: $workDir,
+		safetyHooksEnabled: $safetyHooks
+	}' >"${MDM_FILE}"
+chmod 644 "${MDM_FILE}"
+
+# 2. Remove all legacy duplicate plugin folders and retired skills
+for legacy_plugin in faserf-agy-memory agy-fleet faserf-agy-offload faserf-agy-theme; do
+	if [ -e "${GEMINI_DIR}/config/plugins/${legacy_plugin}" ]; then
+		rm -rf "${GEMINI_DIR}/config/plugins/${legacy_plugin}"
+		echo "[governance] Removed legacy plugin: ${legacy_plugin}"
+	fi
+done
+for legacy_skill in jules-orchestration paseo-orchestration hermes-agent-acp-skill animate; do
+	if [ -e "${GEMINI_DIR}/config/skills/${legacy_skill}" ]; then
+		rm -rf "${GEMINI_DIR}/config/skills/${legacy_skill}"
+		echo "[governance] Removed legacy skill: ${legacy_skill}"
+	fi
+done
+for legacy_rule in FLEET_AGENTS.md agx-offload.md github-and-api.md repo-template-standards.md token-guard.md; do
+	if [ -e "${GEMINI_DIR}/config/rules/${legacy_rule}" ]; then
+		rm -f "${GEMINI_DIR}/config/rules/${legacy_rule}"
+		echo "[governance] Removed duplicate legacy rule: ${legacy_rule}"
+	fi
+done
+rm -f "${GEMINI_DIR}/GEMINI.md.bak."* 2>/dev/null || true
+
+# 3. Install unified faserf-agy-suite plugin (bundled /opt/faserf-agy-suite or verified GitHub release ZIP)
+install_faserf_suite() {
+	if [ -d /opt/faserf-agy-suite ]; then
+		rm -rf "${SUITE_DST}"
+		mkdir -p "${SUITE_DST}"
+		cp -a /opt/faserf-agy-suite/. "${SUITE_DST}/"
+		chmod +x "${SUITE_DST}/scripts/"*.py "${SUITE_DST}/scripts/"*.mjs 2>/dev/null || true
+		echo "[governance] Installed bundled faserf-agy-suite -> ${SUITE_DST}"
+		return 0
+	fi
+	local tmp_dir rel_json zip_url sums_url expected actual
+	tmp_dir="$(mktemp -d)"
+	trap 'rm -rf "$tmp_dir"' RETURN
+	rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
+		"https://api.github.com/repos/${SUITE_REPO}/releases/latest" 2>/dev/null || true)"
+	[ -n "$rel_json" ] || return 1
+	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-suite.zip") | .browser_download_url' | head -n1)"
+	sums_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "SHA256SUMS.txt") | .browser_download_url' | head -n1)"
+	[ -n "$zip_url" ] || return 1
+	curl -fsSL --max-time 45 "$zip_url" -o "${tmp_dir}/faserf-agy-suite.zip" || return 1
+	if [ -n "$sums_url" ]; then
+		curl -fsSL --max-time 15 "$sums_url" -o "${tmp_dir}/SHA256SUMS.txt" || return 1
+		expected="$(awk '$2 ~ /faserf-agy-suite\.zip$/ { print $1 }' "${tmp_dir}/SHA256SUMS.txt" | head -n1)"
+		if [ -n "$expected" ]; then
+			actual="$(sha256sum "${tmp_dir}/faserf-agy-suite.zip" | awk '{ print $1 }')"
+			if [ "$expected" != "$actual" ]; then
+				echo "[governance] faserf-agy-suite SHA-256 mismatch; keeping existing plugin." >&2
+				return 1
+			fi
+		fi
+	fi
+	rm -rf "${SUITE_DST}"
+	mkdir -p "${SUITE_DST}"
+	unzip -qo "${tmp_dir}/faserf-agy-suite.zip" -d "${SUITE_DST}"
+	chmod +x "${SUITE_DST}/scripts/"*.py "${SUITE_DST}/scripts/"*.mjs 2>/dev/null || true
+	echo "[governance] Updated faserf-agy-suite -> ${SUITE_DST}"
+}
+
+if [ "${ENABLE_SUITE}" = "true" ]; then
+	install_faserf_suite || echo "[governance] faserf-agy-suite release unavailable; keeping existing state."
+	if [ -f "${SUITE_DST}/scripts/suite_cli.py" ] && command -v python3 >/dev/null 2>&1; then
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.theme.enabled "${ENABLE_THEME}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.offload.enabled "${ENABLE_OFFLOAD}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.fleet.enabled "${ENABLE_FLEET}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.memory.enabled "${ENABLE_MEMORY}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.memory.sync_enabled "${ENABLE_MEMORY_SYNC}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.prompt_optimizer.enabled "${ENABLE_OPTIMIZER}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.logging.level "${LOG_LEVEL}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.logging.format "${LOG_FORMAT}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.issue_reporter.enabled "${ENABLE_ISSUE_REPORTER}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.issue_reporter.mode "${ISSUE_REPORTER_MODE}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.issue_reporter.repo "${ISSUE_REPORTER_REPO}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" relay --set-mode "${RELAY_MODE}" >/dev/null || true
+	fi
+	if [ "${ENABLE_THEME}" = "true" ]; then
+		[ -f "${SUITE_DST}/cli/faserf-dark.json" ] && cp -f "${SUITE_DST}/cli/faserf-dark.json" "${THEMES_DIR}/faserf-dark.json"
+		if [ -f "${SUITE_DST}/scripts/update-scene.mjs" ] && command -v node >/dev/null 2>&1; then
+			node "${SUITE_DST}/scripts/update-scene.mjs" --auto --out "${SUITE_DST}" >/dev/null 2>&1 || true
+		fi
+		if [ -f "${CLI_SETTINGS}" ] && command -v jq >/dev/null 2>&1; then
+			TMP_CFG="${CLI_SETTINGS}.tmp"
+			if jq 'if (has("theme") | not) or .theme == "FaserF Glass" then . + {theme: "FaserF Dark"} else . end' "${CLI_SETTINGS}" >"${TMP_CFG}" 2>/dev/null; then
+				mv "${TMP_CFG}" "${CLI_SETTINGS}"
+			else
+				rm -f "${TMP_CFG}"
+			fi
+		fi
+	else
+		echo "[governance] FaserF Dark theme opted out (AGY_FASERF_THEME=false)."
+	fi
+fi
+
+# 4. Initialize tokrim (tkr) auto-rewrite hook & rules for Antigravity CLI
+if command -v tkr >/dev/null 2>&1; then
+	tkr init --agy --hook --yes >/dev/null 2>&1 || echo "[governance] Warning: tkr init --agy --hook failed."
+fi
+
+# 5. Sanitize YAML frontmatter in all rules/*.md via SSoT helper
+if [ -f "${SUITE_DST}/scripts/sanitize_rules_frontmatter.py" ] && [ -d "${GEMINI_DIR}/config/rules" ] && command -v python3 >/dev/null 2>&1; then
+	python3 "${SUITE_DST}/scripts/sanitize_rules_frontmatter.py" "${GEMINI_DIR}/config/rules" >/dev/null || true
+fi

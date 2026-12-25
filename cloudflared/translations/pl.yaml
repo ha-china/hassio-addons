@@ -1,0 +1,51 @@
+---
+configuration:
+  log_level:
+    name: Poziom dziennika
+    description: >-
+      Definiuje poziom logowania dodatku.
+  external_hostname:
+    name: Zewnętrzna nazwa hosta Home Assistant
+    description: >-
+      Ustaw tę opcję na nazwę swojej domeny lub subdomeny,
+      której chcesz używać aby uzyskać dostęp do Home Assistant.
+  tunnel_name:
+    name: Nazwa Tunelu Cloudflare
+    description: >-
+      Definiuje nazwę tunelu utworzonego do komunikacji między
+      tą usługą a serwerem brzegowym Cloudflare. Wartość domyślna powinna
+      być odpowiednia w większości przypadków użycia.
+  additional_hosts:
+    name: Dodatkowe Hosty
+    description: >-
+      Zdefiniuj listę dodatkowych hostów, które mają być kierowane przez tunel Cloudflare.
+  post_quantum:
+    name: Użyj kryptografii postkwantowej
+    description: >-
+      Zaznacz, aby tunel używał kryptografii postkwantowej. Ostrzeżenie: To również
+      ogranicza tunel do QUIC, co może powodować problemy
+      dla niektórych użytkowników.
+  run_parameters:
+    name: Dodaj parametry uruchomienia
+    description: >-
+      Możliwość dodania parametrów uruchomieniowych do Cloudflared
+  catch_all_service:
+    name: Usługa Catch-All
+    description: >-
+      Zdefiniuj usługę typu catch-all, która będzie wywoływana dla usług,
+      które nie zostały skonfigurowane bezpośrednio.
+  nginx_proxy_manager:
+    name: Włącz opcje Catch-All Nginx-Proxy-Manager
+    description: >-
+      Ustawia usługę catch-all na dodatek "Nginx-Proxy-Manager Community
+      App"
+  tunnel_token:
+    name: Token Tunelu Cloudflare
+    description: >-
+      Użyj tej opcji, jeśli konfigurujesz tunel w Cloudflare Dashboard.
+      Routing jest wtedy zarządzany w Cloudflare, a opcje routingu są
+      ignorowane. Kryptografia postkwantowa, parametry uruchomienia i poziom
+      dziennika nadal obowiązują. Zalecane: przechowuj token w sekretach Home
+      Assistant i odwołuj się do niego przez `!secret cloudflared_tunnel_token`.
+network:
+  36500/tcp: Metrics Web Interface (36500/tcp)
