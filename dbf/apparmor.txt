@@ -1,0 +1,55 @@
+#include <tunables/global>
+
+profile dbf flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  file,
+
+  capability net_bind_service,
+  capability setuid,
+  capability setgid,
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability kill,
+
+  network,
+  signal,
+
+  / r,
+  /dev/tty rw,
+  /dev/null rw,
+  /dev/urandom r,
+  /dev/random r,
+  /dev/zero r,
+
+  # s6-overlay init and supervision
+  /init rix,
+  /command/** mrwix,
+  /package/** mrwix,
+  /etc/s6-overlay/** rwix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /run/{s6,s6-rc*,service}/** mrwklix,
+  /run/s6/** mrwklix,
+  /run/s6-rc* mrwklix,
+  /run/service/** mrwklix,
+  /run/uncaught-logs/{,**} rw,
+
+  /app/{,**} rwkix,
+  /data/{,**} rwk,
+  /config/{,**} rwk,
+  /homeassistant/{,**} rwk,
+  /run/{,**} mrwkl,
+  /var/run/{,**} mrwkl,
+  /tmp/{,**} mrwkl,
+  /var/{,**} mrwkl,
+
+  /usr/** mrwix,
+  /bin/** mrwix,
+  /sbin/** mrwix,
+  /lib/** mr,
+  /etc/{,**} rwk,
+  /proc/** r,
+  /sys/** r,
+}

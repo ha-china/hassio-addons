@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asterisk PBX Dashboard & Config</title>
+  <style>
+    :root {
+      --primary: #03a9f4;
+      --primary-hover: #0288d1;
+      --bg-dark: #111827;
+      --bg-card: #1f2937;
+      --bg-card-hover: #374151;
+      --bg-input: #111827;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #374151;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background-color: var(--bg-dark);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+
+    /* Authentication Gate */
+    .auth-gate {
+      min-height: calc(100vh - 3rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .auth-card h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .alert-box {
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      font-size: 0.8125rem;
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    .alert-info {
+      background: rgba(3, 169, 244, 0.12);
+      border: 1px solid rgba(3, 169, 244, 0.4);
+      color: #bae6fd;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .title-area h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid var(--success); }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-primary { background: rgba(3, 169, 244, 0.2); color: var(--primary); border: 1px solid var(--primary); }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: var(--font);
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    button:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--text-muted);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-success {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    button.btn-success:hover {
+      background: #059669;
+    }
+
+    button.btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    button.btn-danger:hover {
+      background: #dc2626;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+    }
+
+    .stat-label {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 0.75rem 1rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Tab Panes */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.15);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      padding: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+      position: relative;
+    }
+
+    .form-group label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.875rem;
+      width: 100%;
+    }
+
+    .form-control:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+      line-height: 1.4;
+      font-size: 0.875rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.15rem;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Terminal Console */
+    .console-box {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8125rem;
+      height: 320px;
+      overflow-y: auto;
+      color: #38bdf8;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cmd-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .cmd-input {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+
+    .cmd-input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    /* Softphone Dialer */
+    .dialer-container {
+      max-width: 380px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .dialer-screen {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 1.5rem;
+      min-height: 3.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .key-btn {
+      padding: 1rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:hover { background: var(--bg-card-hover); }
+
+    .call-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--success);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .call-btn:hover { background: #059669; }
+
+    .hangup-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--danger);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hangup-btn:hover { background: #dc2626; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--success);
+      color: var(--text);
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 9999;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .btn-sm {
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Authentication Gate (Always shown until AMI login succeeds) -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <h1>Asterisk PBX Dashboard</h1>
+      <p class="auth-subtitle">Sign in with your Asterisk Manager Interface (AMI) credentials (`ami_password`) to access PBX status and controls.</p>
+
+      <div id="httpTransportWarning" class="alert-box alert-warning" style="display: none;">
+        <strong>Unencrypted HTTP connection detected:</strong> Direct access over port <code>8088</code> sends AMI credentials over plain HTTP. For standalone Docker deployments, use HTTPS on port <code>8089</code> (<code>/static/index.html</code>) or place the UI behind a TLS reverse proxy.
+      </div>
+
+      <div id="authError" class="alert-box alert-danger" style="display: none;"></div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="auth_user">AMI Username</label>
+          <input type="text" id="auth_user" class="form-control" value="admin" autocomplete="username" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="auth_pwd">AMI Password</label>
+          <input type="password" id="auth_pwd" class="form-control" placeholder="Enter ami_password" autocomplete="current-password" required>
+        </div>
+        <div class="checkbox-group" style="margin-bottom: 1.25rem;">
+          <input type="checkbox" id="auth_remember">
+          <label for="auth_remember" style="font-weight: 400; color: var(--text-muted); cursor: pointer;">
+            Remember credentials in this browser (<code>localStorage</code>); leave unchecked for session-only storage
+          </label>
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn-primary" style="width: 100%; padding: 0.7rem;">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Dashboard Application (Hidden until AMI verified) -->
+  <div id="dashboardApp" style="display: none;">
+    <header>
+      <div class="title-area">
+        <h1>Asterisk PBX Dashboard</h1>
+        <span id="statusBadge" class="badge badge-success">Connected</span>
+        <span id="versionBadge" class="badge badge-primary">Asterisk PBX</span>
+      </div>
+      <div class="header-actions">
+        <button onclick="reloadPJSIP()">Reload PJSIP</button>
+        <button onclick="reloadDialplan()">Reload Dialplan</button>
+        <button class="btn-primary" onclick="refreshStatus()">Refresh</button>
+        <button onclick="logoutAmi()" title="Lock dashboard and clear session">Lock / Logout</button>
+      </div>
+    </header>
+
+    <!-- Metric Overview -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active Channels</div>
+        <div class="stat-val" id="activeChannels">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Registered Endpoints</div>
+        <div class="stat-val" id="regEndpoints">- / -</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">AMI / AJAM</div>
+        <div class="stat-val" style="color: var(--success);" id="amiConnectionVal">Connected</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Server Uptime</div>
+        <div class="stat-val" id="serverUptime" style="font-size: 1.15rem; line-height: 2rem;">-</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="extensions" onclick="switchTab('extensions')">Endpoints &amp; Devices</button>
+      <button class="tab-btn" data-tab="config" onclick="switchTab('config')">Config Generator &amp; Runtime</button>
+      <button class="tab-btn" data-tab="dialer" onclick="switchTab('dialer')">Test Call Dialer</button>
+      <button class="tab-btn" data-tab="console" onclick="switchTab('console')">Asterisk Console</button>
+      <button class="tab-btn" data-tab="reference" onclick="switchTab('reference')">Reference &amp; Ports</button>
+    </nav>
+
+    <!-- TAB 1: Extensions & Device Manager -->
+    <div id="tab-extensions" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span>PJSIP Endpoints &amp; Registration Status</span>
+            <span style="display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">
+              Live endpoint inventory parsed from Asterisk (<code>pjsip show endpoints</code>)
+            </span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-primary" onclick="openDeviceModal()">+ Add New Device</button>
+            <button onclick="refreshStatus()">Sync Endpoints</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Extension / ID</th>
+                <th>Caller ID / Label</th>
+                <th>State</th>
+                <th>Transport</th>
+                <th>Contacts / RTT</th>
+                <th>Channels</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="extensionsTable">
+              <tr>
+                <td colspan="7" class="empty-state">Loading endpoints from Asterisk...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Config Generator & Runtime Diagnostics -->
+    <div id="tab-config" class="tab-content">
+      <div class="alert-box alert-info">
+        <strong>How configuration is persisted:</strong>
+        Custom endpoints created on the <em>Endpoints &amp; Devices</em> tab are written to <code>pjsip_custom.conf</code> and reloaded immediately.
+        Global add-on/container options (<code>ami_password</code>, <code>auto_add</code>, <code>webui</code>, SSL certificates, <code>log_level</code>) are managed in Home Assistant's Add-on <strong>Configuration</strong> tab (or <code>/config/config.json</code> for standalone Docker) and applied on container start.
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>Custom Config Snippet Generator (<code>pjsip_custom.conf</code> / <code>extensions.conf</code>)</span>
+          <button class="btn-primary btn-sm" onclick="copyConfigPreview()">Copy Snippet</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cfg_external_ip">External Public IP / FQDN</label>
+            <input type="text" id="cfg_external_ip" class="form-control" value="" placeholder="e.g. 203.0.113.1 or example.duckdns.org">
+            <span class="hint">Public address used in SDP headers for external NAT traversal.</span>
+          </div>
+          <div class="form-group">
+            <label for="cfg_local_nets">Local Network Subnets (CIDR, comma-separated)</label>
+            <input type="text" id="cfg_local_nets" class="form-control" value="192.168.1.0/24, 10.0.0.0/8, 172.16.0.0/12, 172.30.0.0/16">
+            <span class="hint">Subnets treated as local LAN without NAT rewriting.</span>
+          </div>
+          <div class="form-group">
+            <label for="cfg_intercom_ext">Intercom Auto-Answer Extension</label>
+            <input type="text" id="cfg_intercom_ext" class="form-control" value="103">
+            <span class="hint">Dialing this extension triggers auto-answer headers on the target.</span>
+          </div>
+          <div class="form-group">
+            <label for="cfg_intercom_target">Intercom Target Extension</label>
+            <input type="text" id="cfg_intercom_target" class="form-control" value="102">
+            <span class="hint">Target extension to ring with auto-answer.</span>
+          </div>
+          <div class="form-group">
+            <label for="cfg_ring_group">Ring Group Extension</label>
+            <input type="text" id="cfg_ring_group" class="form-control" value="700">
+            <span class="hint">Simultaneous ring group extension in <code>extensions.conf</code>.</span>
+          </div>
+          <div class="form-group">
+            <label for="cfg_ring_members">Ring Group Members (comma-separated)</label>
+            <input type="text" id="cfg_ring_members" class="form-control" value="100, 101, 102">
+            <span class="hint">Extensions dialed simultaneously when the ring group is called.</span>
+          </div>
+        </div>
+        <div style="padding: 0 1.25rem 1.25rem;">
+          <pre id="configPreview" style="background: #090d16; padding: 1rem; border-radius: var(--radius); font-family: ui-monospace, monospace; font-size: 0.8125rem; color: #a5f3fc; overflow-x: auto; white-space: pre-wrap; max-height: 300px;"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>Live PJSIP Transports (Read-Only from Asterisk)</span>
+          <button class="btn-sm" onclick="loadRuntimeDiagnostics()">Refresh Diagnostics</button>
+        </div>
+        <div style="padding: 1.25rem;">
+          <pre id="transportsOutput" class="console-box" style="height: 180px;">Click "Refresh Diagnostics" to load active transports.</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Softphone Test Dialer -->
+    <div id="tab-dialer" class="tab-content">
+      <div class="dialer-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.8125rem;">
+          <span id="amiStatusBadge" style="display: flex; align-items: center; gap: 0.35rem; color: var(--success);">
+            <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>
+            <span>AMI: Connected</span>
+          </span>
+          <button class="btn-sm" onclick="clearDialer()">Clear</button>
+        </div>
+        <div class="dialer-screen" id="dialerScreen">Ready</div>
+        <div class="keypad">
+          <button class="key-btn" onclick="pressKey('1')">1</button>
+          <button class="key-btn" onclick="pressKey('2')">2</button>
+          <button class="key-btn" onclick="pressKey('3')">3</button>
+          <button class="key-btn" onclick="pressKey('4')">4</button>
+          <button class="key-btn" onclick="pressKey('5')">5</button>
+          <button class="key-btn" onclick="pressKey('6')">6</button>
+          <button class="key-btn" onclick="pressKey('7')">7</button>
+          <button class="key-btn" onclick="pressKey('8')">8</button>
+          <button class="key-btn" onclick="pressKey('9')">9</button>
+          <button class="key-btn" onclick="pressKey('*')">*</button>
+          <button class="key-btn" onclick="pressKey('0')">0</button>
+          <button class="key-btn" onclick="pressKey('#')">#</button>
+        </div>
+        <button class="call-btn" id="callBtn" onclick="toggleCall()">Call Extension</button>
+        <button class="hangup-btn" id="hangupBtn" onclick="toggleCall()">End Call</button>
+      </div>
+    </div>
+
+    <!-- TAB 4: Asterisk Console -->
+    <div id="tab-console" class="tab-content">
+      <div class="card" style="padding: 1.25rem;">
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+          <button onclick="runCommand('pjsip show endpoints')">pjsip show endpoints</button>
+          <button onclick="runCommand('core show channels')">core show channels</button>
+          <button onclick="runCommand('pjsip show transports')">pjsip show transports</button>
+          <button onclick="runCommand('dialplan show default')">dialplan show default</button>
+          <button onclick="runCommand('core show uptime')">core show uptime</button>
+        </div>
+        <div class="console-box" id="consoleOutput">Asterisk Web Console ready.</div>
+        <div class="cmd-bar">
+          <input type="text" id="cmdInput" class="cmd-input" placeholder="e.g. pjsip show endpoint 100" onkeydown="if(event.key === 'Enter') executeCmd()">
+          <button class="btn-primary" onclick="executeCmd()">Execute</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Reference -->
+    <div id="tab-reference" class="tab-content">
+      <div class="card" style="padding: 1.25rem;">
+        <h3 style="margin-bottom: 0.75rem;">Asterisk Architecture &amp; Port Reference</h3>
+        <table style="margin-bottom: 1.5rem;">
+          <tr>
+            <td><strong>SIP UDP/TCP Signaling</strong></td>
+            <td>Port <code>5060</code> (Local LAN deskphones &amp; ATAs)</td>
+          </tr>
+          <tr>
+            <td><strong>SIP TLS Encrypted Signaling</strong></td>
+            <td>Port <code>5061</code> (Secure SIP over TLS)</td>
+          </tr>
+          <tr>
+            <td><strong>HTTP / Ingress / WebSocket</strong></td>
+            <td>Port <code>8088</code> (Home Assistant Ingress, <code>/ws</code>, and HTTP Web UI)</td>
+          </tr>
+          <tr>
+            <td><strong>HTTPS / WSS (Recommended for Direct Access)</strong></td>
+            <td>Port <code>8089</code> (TLS WebSocket <code>/ws</code> and HTTPS Web UI at <code>/static/index.html</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>RTP Media Streams (UDP)</strong></td>
+            <td>Ports <code>10000 - 20000</code> (Two-way audio/video packets)</td>
+          </tr>
+          <tr>
+            <td><strong>Asterisk Manager Interface (AMI)</strong></td>
+            <td>Port <code>5038</code> (Control protocol used by Home Assistant integration)</td>
+          </tr>
+          <tr>
+            <td><strong>Custom Config Directory (Add-on)</strong></td>
+            <td><code>/addon_configs/b35499aa_asterisk/asterisk/custom/</code></td>
+          </tr>
+          <tr>
+            <td><strong>Custom Config Directory (Docker)</strong></td>
+            <td><code>/config/asterisk/custom/</code></td>
+          </tr>
+        </table>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">
+          Endpoints created or deleted in this dashboard are persisted to <code>pjsip_custom.conf</code> and reloaded via <code>pjsip reload</code>.
+          To disable the static dashboard while keeping <code>/ws</code> active, set <code>webui: false</code> in the add-on configuration or <code>/config/config.json</code>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Device Modal: PJSIP Endpoint Configuration -->
+  <div id="deviceModal" class="modal-overlay">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);">
+        <h3 id="modalTitle">Add New Device / PJSIP Endpoint</h3>
+        <button onclick="closeDeviceModal()" class="btn-sm">✕</button>
+      </div>
+      <div class="form-grid" style="padding: 0;">
+        <div class="form-group">
+          <label for="dev_ext">Extension Number / ID</label>
+          <input type="text" id="dev_ext" class="form-control" value="" placeholder="e.g. 104">
+          <span class="hint">Letters, digits, underscores, or hyphens only.</span>
+        </div>
+        <div class="form-group">
+          <label for="dev_name">Display / Caller ID Name</label>
+          <input type="text" id="dev_name" class="form-control" value="" placeholder="e.g. Office Phone">
+        </div>
+        <div class="form-group">
+          <label for="dev_secret">SIP Password / Secret</label>
+          <input type="password" id="dev_secret" class="form-control" value="" placeholder="Enter SIP password">
+        </div>
+        <div class="form-group">
+          <label for="dev_type">Device Profile / Type</label>
+          <select id="dev_type" class="form-control" onchange="applyDevicePreset()">
+            <option value="webrtc">WebRTC Browser / Tablet (SIP.js / WSS)</option>
+            <option value="sip" selected>Standard SIP Deskphone (UDP/TCP)</option>
+            <option value="tls">Encrypted Softphone (TLS)</option>
+            <option value="doorbell">Intercom / Doorbell Station</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dev_transport">Transport Binding</label>
+          <select id="dev_transport" class="form-control">
+            <option value="transport-udp" selected>transport-udp (Port 5060)</option>
+            <option value="transport-tcp">transport-tcp (Port 5060)</option>
+            <option value="transport-tls">transport-tls (Port 5061)</option>
+            <option value="transport-wss">transport-wss (Port 8089)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dev_codecs">Allowed Codecs</label>
+          <input type="text" id="dev_codecs" class="form-control" value="opus, ulaw, alaw, g722">
+          <span class="hint">Comma-separated codec names (e.g. <code>opus, ulaw, alaw, g722, h264</code>).</span>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <button onclick="closeDeviceModal()">Cancel</button>
+        <button class="btn-success" onclick="saveDevice()">Save Endpoint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_USER_KEY = 'asterisk_ami_user';
+    const STORAGE_PWD_KEY = 'asterisk_ami_pwd';
+    let currentCreds = { user: '', pwd: '' };
+    let isAuthenticated = false;
+    let dialedDigits = '';
+    let isCalling = false;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getAjamBase() {
+      const path = window.location.pathname;
+      const staticIdx = path.indexOf('/static/');
+      if (staticIdx !== -1) {
+        return path.substring(0, staticIdx);
+      }
+      return '';
+    }
+
+    function loadStoredCredentials() {
+      const sUser = sessionStorage.getItem(STORAGE_USER_KEY);
+      const sPwd = sessionStorage.getItem(STORAGE_PWD_KEY);
+      if (sPwd) {
+        return { user: sUser || 'admin', pwd: sPwd, remembered: false };
+      }
+      const lUser = localStorage.getItem(STORAGE_USER_KEY);
+      const lPwd = localStorage.getItem(STORAGE_PWD_KEY);
+      if (lPwd) {
+        return { user: lUser || 'admin', pwd: lPwd, remembered: true };
+      }
+      return { user: lUser || 'admin', pwd: '', remembered: false };
+    }
+
+    function storeCredentials(user, pwd, remember) {
+      currentCreds = { user, pwd };
+      sessionStorage.setItem(STORAGE_USER_KEY, user);
+      sessionStorage.setItem(STORAGE_PWD_KEY, pwd);
+      if (remember) {
+        localStorage.setItem(STORAGE_USER_KEY, user);
+        localStorage.setItem(STORAGE_PWD_KEY, pwd);
+      } else {
+        localStorage.removeItem(STORAGE_USER_KEY);
+        localStorage.removeItem(STORAGE_PWD_KEY);
+      }
+    }
+
+    function clearStoredCredentials() {
+      currentCreds = { user: '', pwd: '' };
+      sessionStorage.removeItem(STORAGE_USER_KEY);
+      sessionStorage.removeItem(STORAGE_PWD_KEY);
+      localStorage.removeItem(STORAGE_USER_KEY);
+      localStorage.removeItem(STORAGE_PWD_KEY);
+    }
+
+    function showAuthError(message) {
+      const el = document.getElementById('authError');
+      if (!message) {
+        el.style.display = 'none';
+        el.textContent = '';
+        return;
+      }
+      el.textContent = message;
+      el.style.display = 'block';
+    }
+
+    function lockDashboard(reason = '') {
+      isAuthenticated = false;
+      clearStoredCredentials();
+      document.getElementById('dashboardApp').style.display = 'none';
+      document.getElementById('authGate').style.display = 'flex';
+      document.getElementById('auth_pwd').value = '';
+      document.getElementById('extensionsTable').innerHTML =
+        '<tr><td colspan="7" class="empty-state">Authenticate to load endpoints.</td></tr>';
+      document.getElementById('consoleOutput').textContent = 'Asterisk Web Console ready.';
+      document.getElementById('transportsOutput').textContent = 'Click "Refresh Diagnostics" to load active transports.';
+      document.getElementById('activeChannels').textContent = '-';
+      document.getElementById('regEndpoints').textContent = '- / -';
+      document.getElementById('serverUptime').textContent = '-';
+      showAuthError(reason);
+    }
+
+    function unlockDashboard() {
+      isAuthenticated = true;
+      showAuthError('');
+      document.getElementById('authGate').style.display = 'none';
+      document.getElementById('dashboardApp').style.display = 'block';
+    }
+
+    async function ajamLogin(user, pwd) {
+      const base = getAjamBase();
+      const query = new URLSearchParams({
+        action: 'login',
+        username: user,
+        secret: pwd
+      }).toString();
+      const res = await fetch(`${base}/rawman?${query}`, { credentials: 'same-origin' });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const txt = await res.text();
+      if (txt.includes('Authentication accepted') || txt.includes('Success')) {
+        return txt;
+      }
+      if (txt.includes('Authentication failed')) {
+        throw new Error('Authentication failed. Check your AMI username and password.');
+      }
+      throw new Error('Unexpected AJAM login response.');
+    }
+
+    async function callAjam(action, params = {}, allowRetry = true) {
+      const base = getAjamBase();
+      const query = new URLSearchParams({ action, ...params }).toString();
+      const res = await fetch(`${base}/rawman?${query}`, { credentials: 'same-origin' });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const text = await res.text();
+      if (text.includes('Permission denied') || text.includes('Authentication required')) {
+        if (allowRetry && currentCreds.pwd) {
+          await ajamLogin(currentCreds.user || 'admin', currentCreds.pwd);
+          return callAjam(action, params, false);
+        }
+        lockDashboard('AMI session expired or authentication is required.');
+        throw new Error('AMI authentication required.');
+      }
+      return text;
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      const user = document.getElementById('auth_user').value.trim() || 'admin';
+      const pwd = document.getElementById('auth_pwd').value;
+      const remember = document.getElementById('auth_remember').checked;
+      const btn = document.getElementById('authSubmitBtn');
+
+      if (!pwd) {
+        showAuthError('Please enter your AMI password.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      showAuthError('');
+
+      try {
+        await ajamLogin(user, pwd);
+        storeCredentials(user, pwd, remember);
+        const sysRes = await callAjam('command', { command: 'core show uptime' }, false);
+        if (!sysRes.includes('Success') && !sysRes.toLowerCase().includes('uptime')) {
+          throw new Error('Authenticated, but AMI command verification failed.');
+        }
+        unlockDashboard();
+        updateConfigPreview();
+        await refreshStatus();
+      } catch (err) {
+        clearStoredCredentials();
+        showAuthError(err.message || 'Unable to connect to Asterisk AJAM.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    async function logoutAmi() {
+      try {
+        const base = getAjamBase();
+        await fetch(`${base}/rawman?action=logoff`, { credentials: 'same-origin' });
+      } catch (_) {
+        // Ignore network errors on logout
+      }
+      lockDashboard('Signed out.');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.toggle('active', c.id === `tab-${tabId}`);
+      });
+    }
+
+    function cleanCommandOutput(raw) {
+      return raw
+        .replace(/^Response:[^\r\n]*\r?\n?/gim, '')
+        .replace(/^Message:[^\r\n]*\r?\n?/gim, '')
+        .replace(/^Output: ?/gim, '')
+        .trim();
+    }
+
+    function parsePjsipEndpoints(rawCliOutput) {
+      const cleaned = cleanCommandOutput(rawCliOutput);
+      const lines = cleaned.split(/\r?\n/);
+      const stateRegex = /\s+(Not in use|In use|Unavailable|Ringing|Busy|Hold|Invalid)(?:\s+(\d+\s+of\s+\S+))?\s*$/i;
+      const endpoints = [];
+      let current = null;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || /^=+$/.test(trimmed) || /^Objects found:/i.test(trimmed)) {
+          continue;
+        }
+        if (trimmed.includes('<Endpoint/CID') || trimmed.includes('<Aor') || trimmed.includes('<ContactUri')) {
+          continue;
+        }
+
+        if (/^Endpoint:\s+/i.test(trimmed)) {
+          if (current) endpoints.push(current);
+          const body = trimmed.replace(/^Endpoint:\s+/i, '');
+          const stateMatch = body.match(stateRegex);
+          let rawName = body;
+          let state = 'Unknown';
+          let channels = '0 of inf';
+          if (stateMatch) {
+            state = stateMatch[1];
+            channels = stateMatch[2] || '-';
+            rawName = body.slice(0, stateMatch.index).trim();
+          }
+          const slashIdx = rawName.indexOf('/');
+          const id = (slashIdx !== -1 ? rawName.slice(0, slashIdx) : rawName).trim();
+          const cid = (slashIdx !== -1 ? rawName.slice(slashIdx + 1) : '').trim();
+
+          current = {
+            id,
+            cid: cid && cid !== id ? cid : '',
+            state,
+            channels,
+            transport: '',
+            contacts: []
+          };
+          continue;
+        }
+
+        if (!current) continue;
+
+        if (/^Transport:\s+/i.test(trimmed)) {
+          const tParts = trimmed.replace(/^Transport:\s+/i, '').split(/\s+/);
+          if (tParts[0] && !current.transport) {
+            current.transport = tParts[0];
+          }
+        } else if (/^Contact:\s+/i.test(trimmed)) {
+          const cBody = trimmed.replace(/^Contact:\s+/i, '').trim();
+          if (cBody) {
+            current.contacts.push(cBody);
+          }
+        }
+      }
+
+      if (current) endpoints.push(current);
+      return endpoints;
+    }
+
+    function getStatusPresentation(ep) {
+      const hasAvailContact = ep.contacts.some(c => /\b(Avail|NonQual)\b/i.test(c));
+      const stateLower = ep.state.toLowerCase();
+      if (stateLower === 'in use' || stateLower === 'busy' || stateLower === 'ringing') {
+        return { label: ep.state, cls: 'badge-primary', registered: true };
+      }
+      if (hasAvailContact || stateLower === 'not in use' || stateLower === 'hold') {
+        return { label: 'Registered', cls: 'badge-success', registered: true };
+      }
+      return { label: ep.state === 'Unknown' ? 'Offline' : ep.state, cls: 'badge-warning', registered: false };
+    }
+
+    function renderEndpointsTable(endpoints) {
+      const tbody = document.getElementById('extensionsTable');
+      tbody.innerHTML = '';
+
+      if (!endpoints.length) {
+        const emptyRow = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.className = 'empty-state';
+        td.textContent = 'No PJSIP endpoints configured in Asterisk.';
+        emptyRow.appendChild(td);
+        tbody.appendChild(emptyRow);
+        document.getElementById('regEndpoints').textContent = '0 / 0';
+        return;
+      }
+
+      let registeredCount = 0;
+
+      for (const ep of endpoints) {
+        const status = getStatusPresentation(ep);
+        if (status.registered) registeredCount++;
+
+        const tr = document.createElement('tr');
+        tr.id = `row-${ep.id}`;
+
+        const contactSummary = ep.contacts.length
+          ? ep.contacts.map(c => c.replace(/^[^\s]+\//, '')).join(' | ')
+          : 'No active contact';
+
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(ep.id)}</strong></td>
+          <td>${escapeHtml(ep.cid || '-')}</td>
+          <td><span class="badge ${status.cls}">${escapeHtml(status.label)}</span></td>
+          <td><code>${escapeHtml(ep.transport || 'auto')}</code></td>
+          <td style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(contactSummary)}">${escapeHtml(contactSummary)}</td>
+          <td>${escapeHtml(ep.channels)}</td>
+          <td style="white-space: nowrap;"></td>
+        `;
+
+        const actionsTd = tr.lastElementChild;
+
+        const callBtn = document.createElement('button');
+        callBtn.className = 'btn-sm';
+        callBtn.textContent = 'Call';
+        callBtn.addEventListener('click', () => quickDial(ep.id));
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-sm';
+        editBtn.style.marginLeft = '0.35rem';
+        editBtn.textContent = 'Edit';
+        editBtn.addEventListener('click', () => editDevice(ep.id, ep.cid, ep.transport));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-sm btn-danger';
+        delBtn.style.marginLeft = '0.35rem';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => deleteDevice(ep.id, ep.cid));
+
+        actionsTd.appendChild(callBtn);
+        actionsTd.appendChild(editBtn);
+        actionsTd.appendChild(delBtn);
+
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('regEndpoints').textContent = `${registeredCount} / ${endpoints.length}`;
+    }
+
+    async function refreshStatus() {
+      if (!isAuthenticated) return;
+      try {
+        const [epRes, chanRes, uptimeRes, verRes] = await Promise.all([
+          callAjam('command', { command: 'pjsip show endpoints' }),
+          callAjam('command', { command: 'core show channels count' }),
+          callAjam('command', { command: 'core show uptime' }),
+          callAjam('command', { command: 'core show version' })
+        ]);
+
+        const endpoints = parsePjsipEndpoints(epRes);
+        renderEndpointsTable(endpoints);
+
+        const chanMatch = chanRes.match(/(\d+)\s+active\s+channels?/i);
+        document.getElementById('activeChannels').textContent = chanMatch ? chanMatch[1] : '0';
+
+        const upMatch = cleanCommandOutput(uptimeRes).match(/System uptime:\s*(.+)/i);
+        document.getElementById('serverUptime').textContent = upMatch ? upMatch[1].trim() : 'Online';
+
+        const verMatch = verRes.match(/Asterisk\s+([\w.\-]+)/i);
+        if (verMatch) {
+          document.getElementById('versionBadge').textContent = `Asterisk ${verMatch[1]}`;
+        }
+
+        document.getElementById('statusBadge').textContent = 'Connected';
+        document.getElementById('statusBadge').className = 'badge badge-success';
+      } catch (err) {
+        logConsole(`Refresh error: ${err.message}`);
+      }
+    }
+
+    async function loadRuntimeDiagnostics() {
+      if (!isAuthenticated) return;
+      const box = document.getElementById('transportsOutput');
+      box.textContent = 'Querying Asterisk transports...';
+      try {
+        const res = await callAjam('command', { command: 'pjsip show transports' });
+        box.textContent = cleanCommandOutput(res) || 'No transports returned.';
+      } catch (err) {
+        box.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    function pressKey(digit) {
+      dialedDigits += digit;
+      document.getElementById('dialerScreen').textContent = dialedDigits;
+    }
+
+    function quickDial(ext) {
+      dialedDigits = ext;
+      document.getElementById('dialerScreen').textContent = dialedDigits;
+      switchTab('dialer');
+    }
+
+    function clearDialer() {
+      dialedDigits = '';
+      document.getElementById('dialerScreen').textContent = 'Ready';
+    }
+
+    async function toggleCall() {
+      const screen = document.getElementById('dialerScreen');
+      const callBtn = document.getElementById('callBtn');
+      const hangupBtn = document.getElementById('hangupBtn');
+
+      if (!isCalling) {
+        if (!dialedDigits) {
+          showToast('Enter an extension to dial.');
+          return;
+        }
+        screen.textContent = `Calling ${dialedDigits}...`;
+        callBtn.style.display = 'none';
+        hangupBtn.style.display = 'flex';
+        isCalling = true;
+        logConsole(`Initiating test call to extension ${dialedDigits}...`);
+
+        try {
+          const res = await callAjam('originate', {
+            channel: `Local/${dialedDigits}@default`,
+            application: 'playback',
+            data: 'demo-congrats',
+            callerid: 'PBX Console <000>',
+            async: 'yes'
+          });
+          if (res.includes('Originate successfully queued') || res.includes('Success')) {
+            logConsole(`Call queued for extension ${dialedDigits}.`);
+            showToast(`Calling extension ${dialedDigits}...`);
+          } else {
+            logConsole(`Asterisk notice: ${res.trim()}`);
+            isCalling = false;
+            callBtn.style.display = 'flex';
+            hangupBtn.style.display = 'none';
+            screen.textContent = 'Call Failed';
+            showToast('Call failed. Check Asterisk Console.');
+            setTimeout(clearDialer, 2500);
+          }
+        } catch (err) {
+          logConsole(`Call error: ${err.message || err}`);
+          isCalling = false;
+          callBtn.style.display = 'flex';
+          hangupBtn.style.display = 'none';
+          screen.textContent = 'Error';
+          setTimeout(clearDialer, 2500);
+        }
+      } else {
+        screen.textContent = 'Ending Call...';
+        isCalling = false;
+        logConsole(`Terminating active calls for extension ${dialedDigits}...`);
+        try {
+          const channelsRes = await callAjam('command', { command: 'core show channels concise' });
+          const lines = cleanCommandOutput(channelsRes).split(/\r?\n/);
+          let hungUpCount = 0;
+          for (const line of lines) {
+            const ch = line.split('!')[0].trim();
+            if (ch && (ch.startsWith(`PJSIP/${dialedDigits}-`) || ch.startsWith(`Local/${dialedDigits}@`))) {
+              await callAjam('command', { command: `channel request hangup ${ch}` });
+              hungUpCount++;
+            }
+          }
+          if (hungUpCount === 0) {
+            await callAjam('command', { command: `channel request hangup Local/${dialedDigits}@default` });
+          }
+        } catch (err) {
+          logConsole(`Hangup error: ${err.message}`);
+        }
+        screen.textContent = 'Call Ended';
+        callBtn.style.display = 'flex';
+        hangupBtn.style.display = 'none';
+        setTimeout(clearDialer, 1500);
+      }
+    }
+
+    function logConsole(msg) {
+      const box = document.getElementById('consoleOutput');
+      box.textContent += `\n> ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function runCommand(cmd) {
+      logConsole(cmd);
+      try {
+        const res = await callAjam('command', { command: cmd });
+        const cleaned = cleanCommandOutput(res);
+        logConsole(cleaned || 'Command executed.');
+      } catch (err) {
+        logConsole(`Error executing '${cmd}': ${err.message}`);
+      }
+    }
+
+    function executeCmd() {
+      const input = document.getElementById('cmdInput');
+      const cmd = input.value.trim();
+      if (!cmd) return;
+      runCommand(cmd);
+      input.value = '';
+    }
+
+    async function reloadPJSIP() {
+      await runCommand('pjsip reload');
+      showToast('PJSIP reloaded.');
+      await refreshStatus();
+    }
+
+    async function reloadDialplan() {
+      await runCommand('dialplan reload');
+      showToast('Dialplan reloaded.');
+    }
+
+    function openDeviceModal() {
+      document.getElementById('modalTitle').textContent = 'Add New Device / PJSIP Endpoint';
+      document.getElementById('dev_ext').value = '';
+      document.getElementById('dev_ext').readOnly = false;
+      document.getElementById('dev_name').value = '';
+      document.getElementById('dev_secret').value = '';
+      document.getElementById('dev_secret').placeholder = 'Enter SIP password';
+      document.getElementById('dev_type').value = 'sip';
+      document.getElementById('dev_transport').value = 'transport-udp';
+      document.getElementById('dev_codecs').value = 'opus, ulaw, alaw, g722';
+      document.getElementById('deviceModal').style.display = 'flex';
+    }
+
+    function editDevice(ext, name = '', transport = '') {
+      document.getElementById('modalTitle').textContent = `Edit Endpoint ${ext}`;
+      document.getElementById('dev_ext').value = ext;
+      document.getElementById('dev_ext').readOnly = true;
+      document.getElementById('dev_name').value = name || '';
+      document.getElementById('dev_secret').value = '';
+      document.getElementById('dev_secret').placeholder = 'Enter new SIP password to update';
+      if (transport === 'transport-wss') {
+        document.getElementById('dev_type').value = 'webrtc';
+        document.getElementById('dev_transport').value = 'transport-wss';
+      } else if (transport === 'transport-tls') {
+        document.getElementById('dev_type').value = 'tls';
+        document.getElementById('dev_transport').value = 'transport-tls';
+      } else if (transport === 'transport-tcp') {
+        document.getElementById('dev_type').value = 'sip';
+        document.getElementById('dev_transport').value = 'transport-tcp';
+      } else {
+        document.getElementById('dev_type').value = 'sip';
+        document.getElementById('dev_transport').value = 'transport-udp';
+      }
+      document.getElementById('deviceModal').style.display = 'flex';
+    }
+
+    function closeDeviceModal() {
+      document.getElementById('deviceModal').style.display = 'none';
+    }
+
+    function applyDevicePreset() {
+      const type = document.getElementById('dev_type').value;
+      const transport = document.getElementById('dev_transport');
+      if (type === 'webrtc') {
+        transport.value = 'transport-wss';
+      } else if (type === 'tls') {
+        transport.value = 'transport-tls';
+      } else {
+        transport.value = 'transport-udp';
+      }
+    }
+
+    async function saveDevice() {
+      const ext = document.getElementById('dev_ext').value.trim();
+      const name = document.getElementById('dev_name').value.trim();
+      const secret = document.getElementById('dev_secret').value.trim();
+      const type = document.getElementById('dev_type').value;
+      const codecs = document.getElementById('dev_codecs').value.replace(/\s+/g, '');
+      const transport = document.getElementById('dev_transport').value;
+
+      if (!/^[A-Za-z0-9_-]{1,32}$/.test(ext)) {
+        alert('Extension must be 1-32 alphanumeric characters, underscores, or hyphens.');
+        return;
+      }
+      if (!secret) {
+        alert('SIP password / secret is required.');
+        return;
+      }
+
+      closeDeviceModal();
+      logConsole(`Saving endpoint ${ext} to pjsip_custom.conf...`);
+      showToast(`Saving endpoint ${ext}...`);
+
+      try {
+        await callAjam('originate', {
+          channel: 'Local/save_device@default',
+          variable: `EXT=${ext},NAME=${name},SECRET=${secret},TYPE=${type},CODECS=${codecs},TRANSPORT=${transport}`,
+          application: 'NoOp',
+          async: 'yes'
+        });
+
+        logConsole(`Endpoint ${ext} saved and PJSIP reload triggered.`);
+        showToast(`Endpoint ${ext} saved.`);
+        setTimeout(refreshStatus, 1500);
+      } catch (err) {
+        logConsole(`Error saving endpoint: ${err.message}`);
+        alert(`Failed to save endpoint: ${err.message}`);
+      }
+    }
+
+    async function deleteDevice(ext, name = '') {
+      const label = name ? `${ext} (${name})` : ext;
+      if (!confirm(`Delete custom endpoint ${label} from pjsip_custom.conf?`)) {
+        return;
+      }
+
+      logConsole(`Deleting endpoint ${ext} from pjsip_custom.conf...`);
+      showToast(`Deleting endpoint ${ext}...`);
+
+      try {
+        await callAjam('originate', {
+          channel: 'Local/delete_device@default',
+          variable: `EXT=${ext}`,
+          application: 'NoOp',
+          async: 'yes'
+        });
+        logConsole(`Endpoint ${ext} deleted and PJSIP reload triggered.`);
+        showToast(`Endpoint ${ext} deleted.`);
+        setTimeout(refreshStatus, 1500);
+      } catch (err) {
+        logConsole(`Error deleting endpoint: ${err.message}`);
+        alert(`Failed to delete endpoint: ${err.message}`);
+      }
+    }
+
+    function updateConfigPreview() {
+      const extIp = document.getElementById('cfg_external_ip').value.trim() || 'your-public-ip-or-domain.example.com';
+      const localNets = document.getElementById('cfg_local_nets').value.split(',').map(s => s.trim()).filter(Boolean);
+      const intercomExt = document.getElementById('cfg_intercom_ext').value.trim() || '103';
+      const intercomTarget = document.getElementById('cfg_intercom_target').value.trim() || '102';
+      const ringGroup = document.getElementById('cfg_ring_group').value.trim() || '700';
+      const ringMembers = document.getElementById('cfg_ring_members').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      const localNetLines = localNets.map(net => `local_net=${net}`).join('\n');
+      const ringDialExpr = ringMembers.length
+        ? ringMembers.map(m => `\${PJSIP_DIAL_CONTACTS(${m})}`).join('&')
+        : '${PJSIP_DIAL_CONTACTS(100)}';
+
+      const previewText = `; ====================================================================
+; 1. PJSIP NAT OVERRIDES (pjsip_custom.conf)
+; ====================================================================
+[transport-udp](+)
+external_media_address=${extIp}
+external_signaling_address=${extIp}
+${localNetLines}
+
+[transport-tcp](+)
+external_media_address=${extIp}
+external_signaling_address=${extIp}
+${localNetLines}
+
+[transport-wss](+)
+external_media_address=${extIp}
+${localNetLines}
+
+; ====================================================================
+; 2. DIALPLAN SNIPPETS (extensions.conf)
+; ====================================================================
+[default]
+; Intercom Auto-Answer Route (${intercomExt} -> ${intercomTarget})
+exten => ${intercomExt},1,Dial(\${PJSIP_DIAL_CONTACTS(${intercomTarget})},,b(add-autoanswer-header^s^1))
+
+; Ring Group (${ringGroup})
+exten => ${ringGroup},1,Dial(${ringDialExpr})`;
+
+      document.getElementById('configPreview').textContent = previewText;
+    }
+
+    async function copyConfigPreview() {
+      const text = document.getElementById('configPreview').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Config snippet copied to clipboard.');
+      } catch (_) {
+        showToast('Select and copy the snippet manually.');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (window.location.protocol === 'http:' && !window.location.pathname.includes('/api/hassio_ingress/')) {
+        document.getElementById('httpTransportWarning').style.display = 'block';
+      }
+
+      document.querySelectorAll('#tab-config input').forEach(el => {
+        el.addEventListener('input', updateConfigPreview);
+        el.addEventListener('change', updateConfigPreview);
+      });
+
+      const stored = loadStoredCredentials();
+      document.getElementById('auth_user').value = stored.user || 'admin';
+      document.getElementById('auth_remember').checked = stored.remembered;
+
+      if (stored.pwd) {
+        try {
+          await ajamLogin(stored.user || 'admin', stored.pwd);
+          currentCreds = { user: stored.user || 'admin', pwd: stored.pwd };
+          unlockDashboard();
+          updateConfigPreview();
+          await refreshStatus();
+          return;
+        } catch (_) {
+          lockDashboard('Saved AMI credentials are no longer valid. Please sign in again.');
+          return;
+        }
+      }
+
+      lockDashboard('');
+    });
+  </script>
+</body>
+</html>

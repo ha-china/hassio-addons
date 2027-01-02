@@ -1,0 +1,27 @@
+---
+name: Telegraf2Hassio
+version: 0.2.2
+slug: telegraf2hassio
+description: '[老王杂谈说]：在 Home Assistant 传感器中显示 Telegraf 在您服务器上收集的指标'
+arch:
+  - aarch64
+  - amd64
+url: https://gh-proxy.org/github.com/joaofl/hassio-addons/tree/master/telegraf2hassio
+startup: application
+services:
+  - mqtt:want
+boot: auto
+init: false
+options:
+  telegraf_topic: telegraf/#
+  log_level: info
+schema:
+  mqtt_broker: str?
+  mqtt_port: port?
+  mqtt_user: str?
+  mqtt_pass: password?
+  telegraf_topic: str
+  calc_rate: str?
+  expire_after: int(0,)?
+  cleanup_after: int(0,)?
+  log_level: list(trace|debug|info|notice|warning|error|fatal)

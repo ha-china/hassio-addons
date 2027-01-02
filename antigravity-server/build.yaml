@@ -1,0 +1,4 @@
+---
+build_from:
+  amd64: "ghcr.sparkcr.cn/hassio-addons/debian-base:9.5.2"
+  aarch64: "ghcr.sparkcr.cn/hassio-addons/debian-base:9.5.2"

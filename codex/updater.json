@@ -1,0 +1,9 @@
+{
+  "github_beta": "true",
+  "last_update": "2027-01-02",
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "codex",
+  "source": "github",
+  "upstream_repo": "ajslater/codex",
+  "upstream_version": "2.9.2"
+}

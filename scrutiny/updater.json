@@ -1,0 +1,10 @@
+{
+  "github_fulltag": "true",
+  "last_update": "2027-01-02",
+  "paused": false,
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "scrutiny",
+  "source": "github",
+  "upstream_repo": "Starosdev/scrutiny",
+  "upstream_version": "v2.5.0"
+}

@@ -1,0 +1,23 @@
+---
+configuration:
+  sendspin_server:
+    name: Music Assistant 서버
+    description: '프로토콜, 포트, 경로 없이 호스트 이름이나 IP 주소만 입력하세요(예: 192.168.1.11 또는 ma.local). “auto”를
+      사용하면 mDNS로 서버를 자동 검색합니다.'
+  sendspin_port:
+    name: Sendspin 포트
+    description: Music Assistant의 Sendspin WebSocket 포트입니다. MA에서 다른 포트를 사용할 때만 기본값 8927을 변경하세요.
+      이전 값 9000을 사용 중이면 시작할 때 열린 포트를 찾아 전환합니다.
+  base_listen_port:
+    name: 플레이어 수신 시작 포트
+    description: Sendspin 플레이어에 포트를 자동 할당할 때 사용할 첫 번째 포트입니다. 비워 두면 기본 범위를 사용합니다. 기기별로 listen_port를
+      지정할 수 있습니다.
+  bridge_name:
+    name: 브리지 이름
+    description: 같은 네트워크의 여러 브리지를 구분하는 이름입니다. 비워 두면 기본 이름을 사용합니다.
+  tz:
+    name: 시간대
+    description: Asia/Seoul과 같은 IANA 이름을 입력하세요. 비워 두면 Home Assistant의 시스템 시간대를 사용합니다.
+  log_level:
+    name: 로그 수준
+    description: 평소에는 “info”, 자세한 문제 진단에는 “debug”를 사용하세요. “debug”에서는 로그가 크게 늘어납니다.

@@ -1,0 +1,9 @@
+{
+  "last_update": "2026-12-22",
+  "repository": "alexbelgium/hassio-addons",
+  "slug": "immich",
+  "source": "container",
+  "upstream_digest": "sha256:dbf58f4a41bfa067dbfd52e6f3990f64144d83079ea9d4ba5ee7952df2d9563d",
+  "upstream_repo": "ghcr.sparkcr.cn/imagegenius/immich:4-openvino",
+  "upstream_version": "4.0.1"
+}

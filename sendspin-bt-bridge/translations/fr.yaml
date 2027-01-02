@@ -1,0 +1,27 @@
+---
+configuration:
+  sendspin_server:
+    name: Serveur Music Assistant
+    description: Nom d’hôte ou adresse IP sans protocole, port ni chemin, par exemple 192.168.1.11
+      ou ma.local. Utilisez « auto » pour la détection par mDNS.
+  sendspin_port:
+    name: Port Sendspin
+    description: Port WebSocket de Sendspin dans Music Assistant. Ne modifiez 8927 que si
+      MA utilise un autre port. Si l’ancien port 9000 est indiqué, le pont détecte le port
+      ouvert au démarrage.
+  base_listen_port:
+    name: Premier port d’écoute des lecteurs
+    description: Point de départ de l’attribution automatique des ports Sendspin. Laissez
+      vide pour la plage par défaut. Vous pouvez définir listen_port par appareil.
+  bridge_name:
+    name: Nom du pont
+    description: Permet de distinguer plusieurs ponts sur un réseau. Laissez vide pour le
+      nom par défaut.
+  tz:
+    name: Fuseau horaire
+    description: Nom IANA tel que Europe/Paris. Laissez vide pour utiliser le fuseau de Home
+      Assistant.
+  log_level:
+    name: Niveau de journalisation
+    description: Utilisez « info » en temps normal ou « debug » pour le dépannage. Ce dernier
+      produit beaucoup plus de données.

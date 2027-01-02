@@ -1,0 +1,59 @@
+---
+name: "Sendspin Bluetooth Bridge"
+version: "3.5.1"
+slug: "sendspin_bt_bridge"
+description: "Bridge Music Assistant Sendspin protocol to Bluetooth speakers"
+url: "https://gh-proxy.org/github.com/trudenboy/sendspin-bt-bridge"
+image: "ghcr.sparkcr.cn/trudenboy/sendspin-bt-bridge"
+homeassistant: "2024.2.0"
+arch:
+  - aarch64
+  - amd64
+  - armv7
+startup: application
+boot: auto
+host_network: true
+host_dbus: true
+hassio_api: true
+hassio_role: default
+homeassistant_api: true
+auth_api: true
+privileged:
+  - NET_ADMIN
+  - NET_RAW
+devices:
+  - /dev/bus/usb
+audio: true
+# Declare MQTT as an optional Supervisor service so the bridge can read
+# Mosquitto broker credentials via /services/mqtt for the
+# ha_integration.mqtt_broker = "auto" auto-detect path.  ``mqtt:want``
+# means "we'd like it if it's installed", not "we require it".
+services:
+  - mqtt:want
+discovery:
+  - mcp
+apparmor: true
+init: false
+ingress: true
+ingress_port: 0
+panel_icon: mdi:bluetooth-audio
+panel_admin: true
+tmpfs: true
+backup_exclude:
+  - __pycache__/*
+  - "*.pyc"
+
+options:
+  sendspin_server: "auto"
+  sendspin_port: 8927
+  bridge_name: ""
+  tz: ""
+  log_level: "info"
+
+schema:
+  sendspin_server: str
+  sendspin_port: port
+  base_listen_port: port?
+  bridge_name: str?
+  tz: str?
+  log_level: "list(info|debug)?"

@@ -1,0 +1,9 @@
+configuration:
+  SENDSPIN_URL:
+    name: Sendspin URL
+    description: >-
+      Keep the default for Music Assistant or enter another Sendspin server's
+      internal address. Leave empty to disable the add-on proxy. Home Assistant
+      can still connect VoltViz to Music Assistant 2.11 or later.
+network:
+  80/tcp: Web UI port (direct access, not needed when using Ingress)
